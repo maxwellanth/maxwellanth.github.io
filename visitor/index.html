@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061323">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>VISITOR × UFO Locker · First Lift</title>
+<meta name="description" content="Walk the orbital hangar, fly to Giza, recover the kernel at Maize Mountain and inspect the VISITOR and UFO Locker models at shared scale.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23061424'/%3E%3Cpath d='m5 11 19 28 19-28-19 11z' stroke='%237eefed' stroke-width='3' fill='none'/%3E%3Ccircle cx='24' cy='11' r='4' fill='%23ffc35e'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#061323;color:#e9faff;font:1rem system-ui,sans-serif}
+main,iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+main{display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(ellipse at center,#0e3048,#050f1d 70%);text-align:center;padding:20px}
+h1{font-size:clamp(1.4rem,5vw,2.4rem);letter-spacing:.28em;margin:0 0 0 .28em}
+p{margin:0;color:#acf2ed}svg{width:70px}a,button{font:600 .9rem system-ui;color:#c4fff5;background:#10263b;border:1px solid #526c81;border-radius:8px;padding:10px 14px;cursor:pointer;text-decoration:none}
+#notice{position:fixed;z-index:3;width:max-content;max-width:96vw;bottom:5%;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#031425;color:#f4fcff;padding:12px;border:1px solid #59aea7;border-radius:12px;box-shadow:0 4px 24px #0009}
+#notice a{color:#122029;background:#ffce77;border-color:#ffce77}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="opening" aria-live="polite">
+<svg viewBox="0 0 52 44" fill="none" stroke="#78eadc" stroke-width="2.2" aria-hidden="true"><path d="M2 10l24 31 24-31-24 13zM10 5l16 10L42 5M14 24l12 5 12-5"/><circle cx="26" cy="5" r="3" fill="#ffce77" stroke="none"/></svg>
+<h1>VISITOR</h1>
+<p id="status">Opening the playtest…</p>
+<noscript>Enable JavaScript to play.</noscript>
+<div id="recover" hidden><a href="./">Try again</a> <a href="?play=lite">Lightweight game</a></div>
+</main>
+<iframe hidden title="VISITOR × UFO Locker" id="player" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+<div role="status" id="notice" hidden><span id="message"></span><a id="latest" target="_blank" rel="noopener">Play update</a><button id="later">Later</button></div>
+<script>
+(() => {
+  const shipped = {"project":"visitor-ufo-locker","build":3,"release":"3-32d3005b1e4e0be7","sha256":"32d3005b1e4e0be7d9d0f4ef654fcf569c406bc3348d637d6b66d09ac9486870","models":181,"game_sha256":"bd4e3bcfce15df285c582ce7bb88cce759c08eb92ec868a2ee3b3d88b3d561e4"};
+  const pages = 'https://maxwellanth.github.io/visitor/';
+  const home = new URL('./', location.href);
+  const byId = id => document.getElementById(id);
+  const frame = byId('player');
+  const routes = {first:'game',maize:'game',models:'game',scale:'game',lite:'lite',trial:'trial',room:'room',locker:'locker',orchard:'orchard'};
+  const query = new URLSearchParams(location.search);
+  const route = Object.hasOwn(routes, query.get('play')) ? query.get('play') : 'first';
+  let active, base, lastCheck = 0, pending, dismissed = 0;
+  const local = ['localhost','127.0.0.1'].includes(location.hostname);
+  const channel = local || home.href === pages ? home : new URL(pages);
+  const version = n => String(n).padStart(2,'0');
+  function check(){
+    if (pending) return pending;
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(),4200);
+    lastCheck = Date.now();
+    pending = (async()=>{
+      try {
+        const response = await fetch(new URL('latest.json?ts=' + lastCheck,channel), {
+          cache:'no-store',credentials:'omit',signal:controller.signal,redirect:'error'
+        });
+        if (!response.ok) return null;
+        const data = await response.json();
+        if (data.project !== 'visitor-ufo-locker' || !Number.isSafeInteger(data.build) || data.build < 1 ||
+            !/^[a-f0-9]{64}$/.test(data.sha256) || data.release !== data.build+'-'+data.sha256.slice(0,16)) return null;
+        return data;
+      } catch {return null;}
+      finally {clearTimeout(timer);pending = null;}
+    })();
+    return pending;
+  }
+  function mount(name){
+    const path = 'r/' + active.release + '/' + name + '.html?play=' + route;
+    frame.onload = () => {
+      frame.hidden = false;
+      byId('opening').hidden = true;
+      frame.focus();
+    };
+    frame.src = new URL(path,base).href;
+    document.body.dataset.build = active.build;
+    document.body.dataset.mode = name;
+    document.title = 'VISITOR × UFO Locker · Build ' + version(active.build);
+  }
+  async function recheck(manual=false) {
+    if (!active || (!manual && (document.hidden || Date.now()-lastCheck < 60000))) return;
+    showResult(await check(),manual);
+  }
+  function showResult(next,manual=false) {
+    if (!active) return;
+    const newer = next && next.build > active.build;
+    if (newer && (manual || dismissed !== next.build)) {
+      byId('notice').hidden = false;
+      byId('message').textContent = 'Build ' + version(next.build) + ' is ready';
+      byId('latest').href = new URL('?play='+route+'&fresh='+next.release, home).href;
+      byId('later').onclick = () => { dismissed=next.build; byId('notice').hidden=true; frame.focus() };
+    }
+    if (manual || newer) frame.contentWindow.postMessage({visitor:'result',version:next ? Math.max(next.build,active.build) : null},base.origin);
+  }
+  window.addEventListener('message', e => {
+    if (!base || e.origin !== base.origin || e.source !== frame.contentWindow) return;
+    if (e.data?.visitor === 'check') recheck(true);
+    if (e.data?.visitor === 'no3d' && document.body.dataset.mode === 'game') mount('lite');
+  });
+  async function openGame() {
+    const probe = check();
+    const next = await Promise.race([probe,new Promise(r=>setTimeout(r,1600))]);
+    const newer = next && next.build > shipped.build;
+    active = newer ? next : shipped;
+    base = newer ? channel : home;
+    mount(routes[route]);
+    if (!next) probe.then(n=>showResult(n));
+  }
+  byId('latest').onclick=()=>{byId('notice').hidden=true};
+  document.addEventListener('visibilitychange',()=>recheck());
+  window.addEventListener('pageshow',()=>recheck());
+  window.addEventListener('focus',()=>recheck());
+  setInterval(()=>recheck(), 90000);
+  setTimeout(()=>{byId('recover').hidden=false},8000);
+  openGame();
+})();
+</script>
+</body>
+</html>
