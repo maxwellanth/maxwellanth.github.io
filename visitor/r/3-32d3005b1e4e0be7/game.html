@@ -1,0 +1,612 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>VISITOR × UFO Locker | First Lift</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:none}body{margin:0;color:#fcf8ef;background:#061323;font:16px system-ui;overflow:hidden}canvas,#shade{position:fixed;inset:0;width:100%;height:100%;background:linear-gradient(#020915,#092444 60%,#28627a)}body.flight canvas{background:linear-gradient(#2777ac,#a4e6f9 42%,#ffe2af 64%)}body.vault canvas{background:radial-gradient(#27465d,#06121e)}#shade{background:linear-gradient(#02111edb,transparent 23%,transparent 70%,#03111afa);box-shadow:inset 0 0 9vw #030d1e77;pointer-events:none}
+header,footer{position:fixed;left:3vw;right:3vw;display:flex;align-items:center;gap:9px;z-index:2}header{top:3vh}footer{bottom:3vh;justify-content:center}b,label,#pad,#stats,small,.tag{font:bold 12px ui-monospace,monospace;letter-spacing:.09em}#pad{margin-left:auto;color:#a0b8c8;letter-spacing:0;text-align:right}#pad.ok{color:#69f8df}b{font:bold 18px system-ui;letter-spacing:.16em}button,select,a{color:#efffff;background:#081c30e8;border:1px solid #507088;border-radius:7px;font:bold 14px system-ui;min-height:42px;padding:9px 14px;cursor:pointer;text-decoration:none;touch-action:manipulation}button:hover,a:hover,select:focus{border-color:#68e6dc}button:active{transform:scale(.97)}#act,.bright{background:#ffc35e;color:#201505;border-color:#ffcc70}#act{min-width:156px;font-size:16px}#goal{position:fixed;left:3vw;top:calc(3vh + 60px);padding:8px 14px 10px;border-left:3px solid #71e7f5;background:linear-gradient(90deg,#06182be8,#0416229e,transparent);min-width:300px;pointer-events:none}label,small,.tag{color:#7eefed}h1{font-size:clamp(17px,2vw,28px);margin:4px 0;letter-spacing:-.03em}#stats{color:#ffcf7b;line-height:1.6}#hint{position:fixed;bottom:calc(3vh + 60px);text-align:center;width:100%;font-weight:600;font-size:14px;color:#fff;text-shadow:0 2px 4px #000,0 0 10px #000;pointer-events:none}#vaultbar{display:flex;gap:7px;max-width:96vw}select{max-width:38vw;min-width:0}#modal{position:fixed;inset:0;background:#030e1acb;display:grid;place-items:center;z-index:5;backdrop-filter:blur(6px)}article{width:min(510px,94vw);max-height:94dvh;overflow:auto;touch-action:pan-y;padding:22px;border:1px solid #536e79;background:#081929;border-radius:14px}article *{touch-action:pan-y}article h1{font-size:25px}section{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-block:1px solid #244050;padding:15px 0;margin:12px 0;font-size:14px}strong{color:#ffd07c}#live{background:#03101d;padding:12px;margin:12px 0;font:13px monospace;color:#84efe4;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}article p{color:#bfd2dd;font-size:14px}#stick{position:fixed;left:5vw;bottom:13vh;border-radius:50%;width:96px;height:96px;border:1px solid #a1e6ff88;background:#03203666;display:none}#nub{width:44px;height:44px;background:#adf9fa99;position:absolute;inset:25px;border-radius:100%}
+[hidden]{display:none!important}#fade{position:fixed;inset:0;display:grid;place-items:center;background:#04101c;z-index:7;color:#7aeade;text-align:center;padding:20px}
+@media(pointer:coarse){body:not(.vault) #stick{display:block}}
+@media(max-width:740px){header,footer{gap:5px}button,select,a{padding:8px;font-size:12px}#pad{font-size:10px;max-width:26vw}b{font-size:13px}#goal{min-width:0;max-width:91vw}#hint{font-size:12px;padding:0 18px}#vaultbar{gap:3px}#save{max-width:90px}#act{font-size:14px}#stats{font-size:11px}}
+@media(max-height:520px){#goal{top:54px;padding:4px 8px}#goal h1{font-size:16px;margin:0}#hint{bottom:55px}#stick{width:86px;height:86px}#nub{inset:20px}header{top:6px}footer{bottom:6px}button{min-height:36px}}
+i{color:#59e5d9}header b{font-size:clamp(11px,1.5vw,18px)}
+#metric{pointer-events:none;background:none;z-index:1}
+#bench,#custom{display:flex;gap:5px;max-width:98vw;justify-content:center}
+#custom{position:absolute;bottom:48px}#custom select{max-width:44vw}
+#legend{position:fixed;left:2%;right:2%;bottom:calc(3vh + 60px);display:flex;justify-content:space-evenly;gap:5px;text-align:center}
+#legend div{flex:1;max-width:350px;font-size:clamp(12px,1.4vw,18px);font-weight:700}
+#legend small{display:block;letter-spacing:.03em;font-size:clamp(10px,1.1vw,13px);margin:4px 0}
+#legend em{font:12px monospace;color:#ffcf83}
+body.lab #hint,body.lab #stick{display:none}
+body.pairing #legend{bottom:calc(3vh + 100px)}
+body.lab #goal{background:none}
+body.sky #cv{background:radial-gradient(ellipse at 55% 90%,#438fa7,#103050 46%,#030a1c 78%)}
+body.cave #cv{background:#271927}
+#skip,#scale{border-color:#5bd3ce;color:#93fff7}
+@media(max-width:740px){header b span,header b i{display:none}#pad{max-width:16vw;font-size:9px}header button{padding:5px;min-height:36px}#bench select{max-width:33vw}#bench{gap:3px}#legend em{font-size:10px}#goal{top:calc(3vh + 42px)}}
+@media(max-width:480px){header b{display:none}#pad{margin-right:auto;margin-left:0;max-width:22vw}#legend small{font-size:9px}#legend div{font-size:11px}#hint{bottom:calc(3vh + 55px)}}
+@media(max-height:520px){#goal{top:49px}#legend{bottom:48px}body.pairing #legend{bottom:92px}#legend small{margin:0}#legend div{font-size:11px}#legend em{font-size:10px}}
+#metric{background:none!important}
+body.sky #cv{background:radial-gradient(ellipse 100% 57% at 52% 126%,#092e41 35%,#1c5383 70%,#4fa8b6 92%,#b3ffff 97%,#2689bc 98%,#134366 101%,transparent 112%),radial-gradient(ellipse at 55% 90%,#438fa7,#103050 46%,#030a1c 78%)}
+#stars{display:none;pointer-events:none;background:none}body.sky #stars{display:block}
+body.pairing #legend{bottom:calc(3vh + 109px)}
+@media(max-height:520px){body.pairing #legend{bottom:103px}}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.menu a,.menu button{display:grid;align-items:center;justify-items:center;line-height:1.3;text-align:center;font-size:0.9rem;padding:10px 6px}
+.menu.other{margin-bottom:16px}
+.menu.other a{color:#c4e4f4;font-weight:550;background:#0b2235;border-color:#304a60}
+.menu.other a:hover{border-color:#68e6dc}
+.release{border-block:1px solid #254359;padding:12px 0;display:flex;align-items:center;gap:14px}
+#version{font-size:.92rem;color:#8eebe0}
+summary{padding:16px 0 0;font-weight:600;cursor:pointer}
+#modal article{background:#081929;max-height:92vh;max-height:92dvh}
+#modal small{color:#a2c4d8;font:600 .8125rem ui-monospace,monospace}
+#modal h1{margin-top:5px}
+#fade{display:flex;justify-content:center;align-items:center;flex-direction:column;gap:18px}
+#fade a{margin:4px}#pad{font-size:.81rem}
+:focus-visible{outline:2px solid #80e7da;outline-offset:2px}
+@media(max-width:520px){#modal article{padding:16px}.menu a,.menu button{font-size:.86rem}#pad{font-size:11px}header{justify-content:space-between}header button{font-size:13px;min-height:38px;padding:6px 9px}#goal{top:calc(3vh + 55px)}#stick{bottom:19vh}#hint{font-size:13px}#vaultbar{max-width:94vw}body.vault:not(.lab) #home{display:none}#pick{flex:1;max-width:unset}#save{white-space:nowrap}}
+@media(max-height:520px){#goal{top:46px}#stick{bottom:14vh}}
+
+</style>
+<canvas id="cv"></canvas><div id="shade"></div>
+<header><b>VISITOR <i> / </i> <span>UFO LOCKER</span></b><span id="pad">Press ✕ to connect</span><button id="scale">Scale</button><button id="vault">△ Models</button><button id="help">Menu</button></header>
+<div id="goal"><label id="tag"></label><h1 id="title"></h1><div id="stats"></div></div>
+<canvas id="stars"></canvas><canvas id="metric"></canvas><div id="legend" hidden></div><div id="hint"></div><div id="stick"><div id="nub"></div></div>
+<footer><div id="bench" hidden><button id="less">L1</button><select aria-label="Comparison" id="sets"></select><button id="more">R1</button><button id="pair">Pair</button><button id="fit">Fit</button></div><div id="custom" hidden><select id="left" aria-label="Left asset"></select><select id="right" aria-label="Right asset"></select></div><button id="home">↺ Reset</button><button id="act">✕ Board</button><div id="vaultbar" hidden><button id="prev">L1</button><select id="pick" aria-label="Asset"></select><button id="next">R1</button><a id="save">Save GLB</a></div></footer>
+<div id="modal" hidden><article><small>FIRST LIFT &nbsp; / &nbsp; BUILD 03</small><h1>Playtests</h1>
+<div class="menu">
+<button id="resume" class="bright">Resume</button><button id="full">Fullscreen</button>
+<button id="restart">First Lift</button><button id="skip">Maize Mountain</button>
+</div>
+<div class="menu other">
+<a target="_top" href="../../?play=room">VISITOR · Model room</a>
+<a target="_top" href="../../?play=locker">UFO Locker · 3D vault</a>
+<a target="_top" href="../../?play=trial">The maize road</a>
+<a target="_top" href="../../?play=orchard">Orchard Signal</a>
+<a target="_top" href="../../?play=lite">Lightweight game</a>
+<a href="scale.csv" download="VISITOR-scale.csv">Model measurements</a>
+</div>
+<div class="release"><button id="update">Check for updates</button><span id="version" role="status">Build 03</span></div>
+<details><summary>Controls and controller check</summary>
+<div id="live"></div><p>Press ✕ on your controller to check both sticks and buttons.</p><section><strong>↑ D-pad · C</strong><span>Scale comparison</span><strong>↓ D-pad · M</strong><span>Maize Mountain</span><strong>✕ · E</strong><span>Shift, collect or return</span><strong>Left stick · WASD</strong><span>Walk or fly</span><strong>Right stick · Drag</strong><span>Look around</span><strong>✕ · E / Enter</strong><span>Board or release</span><strong>R2 · Shift</strong><span>Run or fine-tune flight</span><strong>△ · V</strong><span>Models or mission</span><strong>L1 / R1 · Q / E</strong><span>Previous / next model</span><strong>L2 / R2 · Wheel</strong><span>Zoom in model view</span><strong>□ · R</strong><span>Reset current view</span><strong>○ · Esc</strong><span>Back</span></section>
+</details>
+</article></div><div id="fade">Opening the orbital hangar…</div><script>
+const $=id=>document.getElementById(id),pick=$('pick'),cv=$('cv'),gl=cv.getContext('webgl2',{antialias:true,alpha:true}),save=$('save');
+window.onerror=(msg)=>{$('fade').hidden=false;$('fade').textContent=String(msg)};
+window.onunhandledrejection=e=>window.onerror(e.reason);
+if(!gl || !window.DecompressionStream) {
+  if (parent === window) location.replace('../../?play=lite');
+  else parent.postMessage({visitor:'no3d'}, '*');
+  throw Error('Opening the lightweight game…');
+}
+const models={"UFO-01-Origins.glb":{"sha":"bccc140ee8cdbd20d67be5ea74efc72751222eb32e395a955f3925d7e3eaccfb","bytes":1268240},"UFO-02-Awakening.glb":{"sha":"ff7060febc9f4974b9ef12ed0eaf57ba8039b1dda1e2b61bef6edeb2b4a326df","bytes":1027328},"UFO-03-Orbital-Hangar.glb":{"sha":"600ba76d1cca12734f2ac5d23d7148ba685023914d3cc94cd4f773204d99a265","bytes":2423888},"UFO-04-Divine-Watch.glb":{"sha":"2a2ca86447d4994eab7186ac5142d5dbe61f253d53de61f901e6520d94aa2175","bytes":1986120},"UFO-05-Descent.glb":{"sha":"f10d0d424bf266721d581c6da50928863edb63e8ef712de20fcd96eb3306925b","bytes":1098744},"UFO-06-Limestone.glb":{"sha":"34e29a1b3fff36cc182712f47fd28558ffccb35c52bfabe9a5d3cb1adc875943","bytes":957668},"UFO-07-Witness.glb":{"sha":"1c77fa99bbc25359d27bdaf614ba90c2fa25d2d457c69ca0b68c7da7cad11d6a","bytes":1528772},"UFO-08-Buried-Vessel.glb":{"sha":"ca2c880b5f7abcb4c67e14448fde0254a4843d75b4f807c5e1b1ec9e2a54fc68","bytes":257980},"UFO-09-Memory.glb":{"sha":"b2867e5ad764fb77f30b5d059734dce6685fefed2209c706570f3faace6e0594","bytes":645444},"UFO-10-Memory-Garden.glb":{"sha":"6ec152f51b6fb3390af444e512e73495c49e2b3309998af3c74bcc66bbde6cac","bytes":1840844},"UFO-11-Sea-Gate.glb":{"sha":"4edfcd0b469fcae71811b03601a6c04ad00d6b164b540bf69e8534a3b56149a0","bytes":695820},"UFO-12-Century.glb":{"sha":"80995dd887f2a779369167a8785c465db14d1a6eabb39df3eeeda8e632535ee1","bytes":1135260},"UFO-13-Pier-07.glb":{"sha":"326a1d4288756b7730b34bafbd1187e5f071911d5b03761803b623b3e299fe91","bytes":1558136},"UFO-Ancient.glb":{"sha":"fe2457bc1c131f2c923974aede4c99342bcd86dcb6e99a9a9f563367e3d062d9","bytes":23976},"UFO-Arcturian.glb":{"sha":"9b34475140eab89c0e1cc9076ddf92098357f94e8ab8f3559bcd0d27336670ca","bytes":106444},"UFO-Earthbound.glb":{"sha":"d4d580c2bb0ea940dfbfcfb12cfe466b9e4b7ce45cbd6289c77f11e45725f8cb","bytes":129004},"UFO-Grey.glb":{"sha":"4db49d9ffbd5d766599f8dbf38b4c4930d87744c0bd3a1b45936d4fa0cfa99db","bytes":114528},"UFO-Mantid.glb":{"sha":"c41b0cfc98c8331546e4b26c23dc3e6f3c8353c4613091fc78092a6b10ce8acc","bytes":73716},"UFO-Nordic.glb":{"sha":"b3de7ee91f9c34f569ba6666867ab3360a7ba244f5017f7bae941e602e151c33","bytes":124124},"UFO-Reptilian.glb":{"sha":"816da01bd0c33097f920e4f23d49529d84ffc461160371306ddf9ca42da5f82d","bytes":114016},"UFO-Starborne.glb":{"sha":"9e7e98c9324304da29ecc7b77ddb506a957ed55092ffa7ad943027a5b6a53ee6","bytes":169676},"UFO-Altar.glb":{"sha":"16ddf9e4702ed3cb4a5dc026e27b4f7c1f84eb3ce4ce44ff0ca8fc20d6652b42","bytes":7264},"UFO-Console.glb":{"sha":"e4292af666013b949609d7adf701e8b7c09c1c5071b2258233af0633479d1132","bytes":204316},"UFO-Crate.glb":{"sha":"e598bb40d7589716ab8f088253f1366af39bf90fff6e7b1687ff349b8f3182b7","bytes":17424},"UFO-Dwelling.glb":{"sha":"cdbcac78a5d5c14846f8e71d7c72482f4d9c6e7045483fcbbad7cc46cbfadd6a","bytes":19936},"UFO-Earth.glb":{"sha":"850d8e12b773cc9693f7f2aee93ff645cc60ce4c5c50e39145b58ba2af9130aa","bytes":757712},"UFO-Freighter.glb":{"sha":"1350701f07f78988207d20690587b3279e3fe8278c845b7829ae166d4ae28b08","bytes":51664},"UFO-Palm.glb":{"sha":"8f542ddd0142ae15af887c3effd1d432423ed218f3e76efb9dc500c53bdc3393","bytes":15336},"UFO-Pod.glb":{"sha":"e54f18213492bcfe995d1ed433bde263295ea902b9fcb93e0855353b6d8d3ac2","bytes":17516},"UFO-Portal.glb":{"sha":"d9e887758973da4a940904ddd1d44c0001e31944634290a097b3e4f4f6365222","bytes":107620},"UFO-Pyramid.glb":{"sha":"d81b77c1c1ba445e8210cec17492736df5c2d395a841dafff8b7cd7c96bb6953","bytes":198156},"UFO-Ringworld.glb":{"sha":"6fbffb82b8727bb63c0901162da54eed74a15bca8cb37fa6c08d09d1c3e70d5c","bytes":230564},"UFO-Scout.glb":{"sha":"bd232476dc3514d4863ef22a7afb0f6381ee71189f49cd51a3dda8bbb195d45b","bytes":257096},"UFO-Star-Core.glb":{"sha":"0e66857fa8cf0c05caf9ba9c8bd5fdc6ecac1f04550bedd31dbafe8758965277","bytes":205420},"UFO-Tree.glb":{"sha":"dfab7753e0bea549741525c90ff9ea3b3b8a91af6031adb5da8c85b9d2294047","bytes":152960},"01-shiva.glb":{"sha":"fafb05ab6d4514f9ddd0a6bf75b7497a791d5344405d801b99cdf455b5d50f14","bytes":251584},"02-vishnu.glb":{"sha":"287e6fae1d3bad0d7b7fcffa5143ffc4ce7b04b38a351f8d055a172c9438aeb9","bytes":233104},"03-brahma.glb":{"sha":"5536cc86fda03e510b1c086aae364d8dab400514db4ffa6bb6c46efa296ae210","bytes":213564},"04-ganesha.glb":{"sha":"ca783eec9ff8a9c2f92d0c6a07107bfdc069b829f520516819d88356d6f95509","bytes":207532},"05-durga.glb":{"sha":"954f9733373262f35f38622fa82eaf842b967444a5fab8d024b44753c66484ff","bytes":231412},"06-lakshmi.glb":{"sha":"b5c536126fb6b3de74bfdbb1dab4fdc0be438f00f0e36dd3cb0d117edf041e08","bytes":230392},"07-saraswati.glb":{"sha":"bbb95eb981e71689d5fdc937dbf50549a659c017a1ce93b254a9a0402e6dcb7a","bytes":200628},"08-krishna.glb":{"sha":"0447867b094a01334e776cd553bc691421f89f09d640be18b955cfeff1d742ad","bytes":207456},"09-hanuman.glb":{"sha":"9f136c1ca76155c825758cd56e260708a8d748e495e0758382ae86796a7d50d0","bytes":165532},"10-parvati.glb":{"sha":"528e8fc611cb73bc4160c81955b6d32616c24a87feaf87ed98bc6684c80b2bc7","bytes":204828},"11-kali.glb":{"sha":"9fae87a8b1aa0142b1bfcd17e78ddd2c46b549cb3c5c4cbd6f7362a9a213950f","bytes":213396},"12-rama.glb":{"sha":"4b355bfc0435e68c9c5ede4d4d9262362b8e3f1bd07216978896c3b2027dbeae","bytes":169716},"13-sita.glb":{"sha":"0c16e1c2e48a9e917f35a2aac786bd91057453e5ca805268ee44e36fbc93e8f9","bytes":199640},"14-murugan.glb":{"sha":"22736eb16ed5cc9f54a651eb8fd70fa07670c6ee62914ac1dcaf87b946083ee2","bytes":185708},"15-ganga.glb":{"sha":"dcf6493288937870113e7f02b21e8ba76bcd060b20a83a9065826e280d6cc8ad","bytes":181972},"16-surya.glb":{"sha":"2a3bb2d72a89605734c5ef5ebabecb2b5bb9456fe0b1e57926df171b922c9f49","bytes":221404},"17-indra.glb":{"sha":"7e48b3c4cf7b61762d3ec179e62f4c20282ab674f35cf1b922b90169defffdb4","bytes":182508},"18-agni.glb":{"sha":"0e43094f7445030cbc61730e3eb8a3ba1853189e08498701aa8fb4a602d39e3d","bytes":167500},"19-nuwa.glb":{"sha":"e847acdc8e7e3a64f91961351af25f3fb7076d3f2258b5800335461509b7e843","bytes":117828},"20-change.glb":{"sha":"2a480a3e43b495d3750cfdd2b8c0910c3969a8406a57324746edbfebfdd9286d","bytes":206232},"21-mazu.glb":{"sha":"71de81bf6dc7c064f578214f7d8162c4ebaeab96d2763c733981313ecba71e8f","bytes":200476},"22-guanyin.glb":{"sha":"caf47500e52187c6422f2ad446cae6f9057c73aef90922811a29bfddd00ad29a","bytes":198364},"23-jade-emperor.glb":{"sha":"bf9b11598491c67b6511bc403a1c16e4f40ee7a518283ada58ce2c16a9aa6429","bytes":187344},"24-amaterasu.glb":{"sha":"7e944b0f625696fb30990c979a88c5882b44e1c61b3f3b0292983292aebf39fb","bytes":237428},"25-susanoo.glb":{"sha":"a88e43722417573ef90388e469389088ee640da31b3c070bf6fb60a869908a6e","bytes":170860},"26-inari.glb":{"sha":"cfc9a1db066a062d6361612e936521844b9528d744a660de88797092dcfb9c45","bytes":183648},"27-princess-bari.glb":{"sha":"5fc0a5417fbb430d8a324b15cd3534b66123ea5dd7a505ad515e8aaab544d961","bytes":203916},"28-dewi-sri.glb":{"sha":"4e38cfc9e8242782e6b60bf6b8073d8fd681540acdad26f9468dbf6bd3a7d1ff","bytes":197796},"29-nyai-roro-kidul.glb":{"sha":"6f48d0558e044643bb76ee365e0e98142fddd6aba338dc0b547e6da8cf397a2c","bytes":191664},"30-mae-phosop.glb":{"sha":"6d05869787a1a2ffce6b3308c8fe5716e4d4798f9d5777a7098a613676b1f2e9","bytes":197800},"31-phra-mae-thorani.glb":{"sha":"fcead03c5052d7150cb44d39ff5c841a3babcaa6b2720baa2574203b46784011","bytes":166568},"32-neang-neak.glb":{"sha":"998306f2bf960206dfa791ddccaf08d5080146fd59ced0b28c9ea40eb712806e","bytes":148444},"33-lac-long-quan.glb":{"sha":"a767f610a24e11fe147c74c24a4d69ba5892bd63b9cbcab6073f5e7452d61462","bytes":176056},"34-au-co.glb":{"sha":"f156206e298c0a26b450adc8319da17141afd719ee6748e8c24dde7b24805336","bytes":234120},"35-green-tara.glb":{"sha":"1916a4fda5fc9cea3c63c74cf73d928858baa62a3ad55ca3835e5f553de3de15","bytes":199396},"36-umay.glb":{"sha":"3558473d32d0cd3e93cf5f75469cf06ad619c72660b7292744a5242dcf1d8e44","bytes":195548},"37-inanna.glb":{"sha":"4821078d9116d304a854ed34e293614ff9c3428cf8594df3e65fbf680969e65f","bytes":225744},"38-enki.glb":{"sha":"e2c8345d4f58607a8f24188a69776e77a844579710e49202bad85b729f1d4e8a","bytes":208068},"39-utu-shamash.glb":{"sha":"4dddfa052e9d890e1ea8360582cba6c25a9ac8523f7bb161d0ece7a7c41690b0","bytes":216104},"40-ereshkigal.glb":{"sha":"1e540c2c9dae71698edcfa8e77ee1059913754a5b438134e23cf10427f7951e0","bytes":207036},"41-marduk.glb":{"sha":"f9d31e06cc99f745851d55ec1e57919361c28fd09ba34aab1ec0f52035094f21","bytes":190760},"42-teshub.glb":{"sha":"45551576e7115109bd100474b6ef8798d1e41cab008dff010c2877a9081149a0","bytes":170552},"43-sun-goddess-of-arinna.glb":{"sha":"0446d4322921b748d2e7c44e895d39e1685e6f7fbd0e1653522abf8c4f16b0c6","bytes":218352},"44-anahita.glb":{"sha":"b4b60d74331f54b31d1592d377d43d23264f0de0eb96c1d17902081142aad18f","bytes":181984},"45-mithra.glb":{"sha":"ca1aee51df4035fb8f70185b8d6acb18e2945e2afba261944e07260ba5787c0d","bytes":218792},"46-ra.glb":{"sha":"e761a8691397474b0bc732ab3078db1fb7ab7d3d1f57dc21a65f4b8e1710378e","bytes":148568},"47-isis.glb":{"sha":"4d160118fbe07c5e30cdb03a9feb576a4cbaadacbc5869c2197fdedc4c20ab43","bytes":209708},"48-osiris.glb":{"sha":"b63c9e9713b35de08f68dbfa55cc62e31964c844b40e68c3c4a830eaf9c887c2","bytes":180884},"49-nephthys.glb":{"sha":"157061e1ba974ce6128a17e28cbaa1438352bb3c1949266ebcc34e3ba7167426","bytes":167280},"50-horus.glb":{"sha":"e84729982c168c5ffb95a1b79db395899dfeb0832ba570deb950ddd22f266d72","bytes":148604},"51-anubis.glb":{"sha":"d6ea9d6ba9a50e73bf212ec09e8f5c207bb71a552134a020e9a4b5446abf9bc2","bytes":131988},"52-thoth.glb":{"sha":"d6ada99275c533eac23e257ce811ebc74ec27c40ba78e8773036b55c2e4f584b","bytes":141604},"53-maat.glb":{"sha":"2909616b340972c67b31ff601515b8dd2b3fd2b393c91981937430c2e160abc2","bytes":161044},"54-hathor.glb":{"sha":"83baf5a4ab9b5323574a06199d018189afab4cde915d2ec782f4985b2631a3f6","bytes":207300},"ant-people.glb":{"sha":"ee8c56c4937ca153e8d497b4bb72a7a64611a0a16ad8076740662f4053d6a452","bytes":150464},"apollo.glb":{"sha":"3f427be5f2234aa349b5826a9b2c1625a702e6e204d9fccdee541fce16dc7fad","bytes":24124},"archive.glb":{"sha":"bf53459c9933152805aa20d7f72f1f3ea28cb28ba03502810f820742a6a0a57c","bytes":16080},"base.glb":{"sha":"3849fc7b0ced638f1986433074d8df3ec4fb9f952218e0ec385bca28a29f4f66","bytes":184752},"black-ant.glb":{"sha":"8a6767c1db350a6b81983159ff00469b19efda1176eb9952a682273ccc240cce","bytes":82340},"chang-e.glb":{"sha":"2c200a01733b8b2898b58e7de1c8f2b583d68a637df4c5190d95eb619da18299","bytes":19612},"cherub.glb":{"sha":"2583788fcfca0400dfb4f52da0b956d2acf157012b4e36b9046091a302e0ebd9","bytes":259128},"curupira.glb":{"sha":"444b55222d5c1ccb14de09c1318e775f6c743e358a3f51b3bdabee97b959d389","bytes":158096},"earth.glb":{"sha":"9aadaceee961c33ab1ca641733067dec8052475ddf7a133891d184bd117ee9d7","bytes":318788},"fair.glb":{"sha":"1b891252cf3a262ee4caed741ef440a05710466da6a2cd6a1b01845f9b3117d8","bytes":241660},"flatwoods.glb":{"sha":"1e1f4fa7cb8260160e3492b2ea482e1903c2bb36e05aad16891f5c05efd4e51e","bytes":32668},"fox.glb":{"sha":"1cf0b33ea03fd7c3a61b1070edaec642c2205b4f7ac264040f9561f97017bb7d","bytes":45124},"grey.glb":{"sha":"e5d52d397f1ba62181c45b522547d43d22fd5c65a505b2caa17f52308eaf5ade","bytes":85552},"hidden.glb":{"sha":"c934945009de97bd46387dfc8921bcc2d457ffd533702b963015061c970b46e3","bytes":199616},"ifrit.glb":{"sha":"19f381006bc74a121f123db5c27335033ad6dd944eb0f806a38e3e35bf46c304","bytes":167792},"lamassu.glb":{"sha":"dc2000cd3f405cb4aa4846f8381fe5689d0a38084ec55e0f7e30cdb6404a399d","bytes":241956},"leshy.glb":{"sha":"49766330a9afd5de7c2cc88dde8fdd580a3183a202cc7c41db3f5c3612b6ea61","bytes":177296},"lion.glb":{"sha":"26d7285528613f3ab8b7df0b3a1f7d450bc1710313380f8eac13cbabacbf2e82","bytes":57532},"long.glb":{"sha":"c93c2f11f1872c042458ead102212d18c77afa9f5bc2671dbcef401e32dac8a8","bytes":389000},"lugh.glb":{"sha":"c8c627a530fca8b6114185f13e12cb42eb3a13e0ec109799254429f81df1e742","bytes":222388},"maize.glb":{"sha":"09075351e219a3f56024f9c6defad17f15cf4ff65c40c2c508c1e075b304e9ed","bytes":7036},"menehune.glb":{"sha":"dc31486a4013356c613ae1a60650951091f8c91111394f02e8a167a941cfe854","bytes":142696},"nommo.glb":{"sha":"c123aba747aca72e57ef1a382939f0e9ff84ba45ddec868f2b413afcc2969d87","bytes":132148},"odin.glb":{"sha":"6a7703b5a213bd0b4196da46ad511e181a23c0ff296864b48ce1f0f6e48b033f","bytes":164588},"panther.glb":{"sha":"0b167149b164cdd4abde31a33f6e752312fdc05c45397545eea296ff576e388a","bytes":47020},"prop-ankh.glb":{"sha":"12bd1ff5dfaabe0eb347fde42826358ab132471ddb974992a02b2c603de4234f","bytes":10592},"prop-arrow.glb":{"sha":"9613eac62aed277c44e3dd019d8b00daf3d9d47fff7e4150d296924317640b2b","bytes":4936},"prop-axe.glb":{"sha":"cbf66b960f712193fb0394dbec1957a6b77b8e3c7aa606614d643f100d7bf63a","bytes":5640},"prop-blade.glb":{"sha":"80247161f5e1bba913c00143a0eaa844810eb2eef43f63391726f57c44f01862","bytes":3388},"prop-bolt.glb":{"sha":"074669cf44a9a55cf8a39d4481e6bf6c2251da45095b6864bd22444b74d3f8df","bytes":2400},"prop-bow.glb":{"sha":"0ce04f220859db70f16425090f5cb09829b5865de7df098cfb4ac7d085dff55c","bytes":8780},"prop-bowl.glb":{"sha":"46e3956bec17870a43a601fb4bf7de8aa031c713d0fe108b96b2227775891930","bytes":3348},"prop-bud.glb":{"sha":"bb9468eaf8ca2ecec4ccc18f30fb99054e149e6d3ece26d5ace831a84f940208","bytes":5968},"prop-crescent.glb":{"sha":"02bb27972094696d5644fb01a69a99075e4adba2d584a02399a66b83623e4139","bytes":8760},"prop-crook.glb":{"sha":"6849ad31b5810f1550d2fcb4e3ff302788bb84eb04ffc5683c71822184e41592","bytes":8756},"prop-drum.glb":{"sha":"68962c4a2f7d3f4569dada6529ad0388889ce03dc0e9ae57c2b7db951ff0c993","bytes":10780},"prop-egg.glb":{"sha":"e41b2d8d08190988dc2fe5b54ac994a382e705a3fcef91fce990cca4de51dac0","bytes":3596},"prop-feather.glb":{"sha":"bc252a0d218758424968ce1a34f5e1805011e84e2bd5cd371ada7af0ce8951dc","bytes":3700},"prop-fire.glb":{"sha":"9419b2084e6e0bc5258c2a1e79ad4ba3aeeb70f759b7cac90a8d54abf0a2f8b3","bytes":10356},"prop-flail.glb":{"sha":"9f7318f6396dfb8da2baf0a499928c7271033c89b2651b688654ab558d409d48","bytes":12872},"prop-flame.glb":{"sha":"4ff2c49f95483bbfc79e1afd1f31ff89178364e17fa8111bc7cb177e44bb12fc","bytes":6024},"prop-flute.glb":{"sha":"33abc30c649914f1ab31e6f45086b3dd68ec2fc3a56292c69c37522085fdfac9","bytes":8364},"prop-lotus.glb":{"sha":"900cfa20fb321e9a80320fc2ff39ec40c1915fdf0b3e5eaa10048566343a0595","bytes":11124},"prop-lute.glb":{"sha":"1cc2a0a19cd46367e3ebd103f192be957d1c56c573a7d63c4ba4782b92e3f3de","bytes":9208},"prop-mace.glb":{"sha":"9d8d6f1d300a3eff127950a3f2cba526e4551ab2a0a9681b59d1a3b4190365a8","bytes":16712},"prop-mirror.glb":{"sha":"3193f334f979fd6d1a9efff037f1f39b511986fd121adedb234f56ba105adf98","bytes":15004},"prop-mountain.glb":{"sha":"c40ceda911d7f174301c30a61d48a8297408ea025894317b3518d30a300178cf","bytes":3812},"prop-orb.glb":{"sha":"ee19c33634e7bf68698725706b720588ccbeaf3d49ed7d3a590e60541b049127","bytes":14380},"prop-pen.glb":{"sha":"0658561bbc9d5e5ec13daca02910fd1d303e2a22d20b6a3e5ccd70cb6f7fc367","bytes":2848},"prop-rabbit.glb":{"sha":"d23cbcd10adabc47e655913f265544c58aabf4dddc0b1138dc5f16d4216a2c62","bytes":15728},"prop-reeds.glb":{"sha":"24ea0971f5e4ba800a87fc244e278ac1ebca98e78772d6e5b3355ecfebd1c88d","bytes":8808},"prop-rice.glb":{"sha":"82ae8771cbaff6952dd2efc104406aa89dfa2fbe3a0f03348a4454ea209c4fa5","bytes":24744},"prop-scales.glb":{"sha":"2785b78be8f1ee1d203a4698bd25c64c0f1ef5583d11e282206155ca768d4cf1","bytes":7028},"prop-scroll.glb":{"sha":"d9fdaa408898c7100d2f215b1831c1919a10e3f2246fa6638f6a1153f8e9a52f","bytes":5456},"prop-shell.glb":{"sha":"0fab6c9447939f3b59f7492d909e40ad24c18221513359af3fc07ea38d98d413","bytes":15060},"prop-sistrum.glb":{"sha":"5a741aa3f892ffbe7f3d5ce57428cc9571ef188c0fbec122bacb785c291b73ed","bytes":18936},"prop-skull.glb":{"sha":"855a7230fa055d81f7f54e3fa8f2a169280a2732645c18c049790dc776e5a985","bytes":5960},"prop-spear.glb":{"sha":"04be2225d4931f858c167f11eabc59caeb0fc0e345f54fb06b6e34ae16a512bb","bytes":4248},"prop-spoon.glb":{"sha":"c2c98924963abc5e254f5d7c7c033f588cdb3426e7b113992f07ce3671092f53","bytes":4576},"prop-star.glb":{"sha":"5e91cbdfa5aaef5c1bb45b640f29e4c6b6f9a666f4b8276e8c959e3a03bcd312","bytes":11680},"prop-stone.glb":{"sha":"4850fbb87255e8c7308846341fbe707d447cbc3ac1f5cf704f9ccaf10e6718ee","bytes":2388},"prop-stream.glb":{"sha":"f7ab1707358ab0783ab6d62b88336da8e29ff8db6f82c126cb1397ce1d49c75f","bytes":3036},"prop-sweets.glb":{"sha":"14daf47490ac085c764eba8b7c68da66a50dfb01847a034e621d27ff1b3ec17b","bytes":17932},"prop-sword.glb":{"sha":"38637d8acd5e5a97f9aa104a2a478a679882ac0e5beca3e8f229ce352641448a","bytes":7704},"prop-tablet.glb":{"sha":"fc68589ff18befd976bf04bc2a63ea7b8d85b18ec39ab14e59c1cf96721c7c63","bytes":3900},"prop-thunder.glb":{"sha":"95489826154eb7310cb8d019d3d59111bea55102aa53ff4cd455d6e8aa0413ae","bytes":10856},"prop-trident.glb":{"sha":"f6b13b9037fc7962219e2b1ca926b65665e77482d22f01bcdd56aeec13d2e2b0","bytes":6132},"prop-vase.glb":{"sha":"e56364efd2ad433325187199a5f701308a907b199994a449ff0732910ac88c69","bytes":4792},"prop-was.glb":{"sha":"0af0ba4dac7a22cf3e91755a1c6a9e51c745b99ea999008ec4ec4aa484ea2eb6","bytes":3632},"prop-wave.glb":{"sha":"5308450eb63f014de4fda19e4ed647f53b8c077fbe02d83352628566e744ad88","bytes":11404},"prop-willow.glb":{"sha":"c383a813cf75d55cd25dd3a96c811d9888a81a2cfc3557f911211237c786a67c","bytes":12100},"quetzalcoatl.glb":{"sha":"f82e4e02999bccd8603874c3529b56338be61fec65fe01482d52202af8c76573","bytes":663912},"red-ant.glb":{"sha":"7b3b29b9455f84726108d6af979870678157ac77b3ab8968181271f9586c7674","bytes":82332},"saucer.glb":{"sha":"f29bf53227e90ebbc325b92f1d2796ed2fdc9a739250b55a84cbd563e195e5f9","bytes":182696},"sea.glb":{"sha":"81cc6507e3d924966c5f7add780b58ba43c94ce2f960c44afb5d93d75baef085","bytes":318772},"sedna.glb":{"sha":"a7c2345e9ae6c9cc33df09b424977308689190aa020b757c5d7b843f6ce7e2ab","bytes":142936},"spiral.glb":{"sha":"075ab3d913a241d5d27d59c3c7adfb2fcc896f3d5f113bb08b470e787f059086","bytes":98616},"spriggan.glb":{"sha":"bee9d983f5c087a8fdf7ae414cfec8867d280488f1bd0cd611dc1d4fd5f14b29","bytes":195932},"stones.glb":{"sha":"083321339eeaf86914147425c8e1555acdf1a5e9b7b5560e5526854014109e2a","bytes":14468},"summit.glb":{"sha":"6e53193c8a6c9e834e7d668dc24955850232d2391236d5795fcd6b464395cc4d","bytes":15480},"thunderbird.glb":{"sha":"b4268724f11423e90e39f86928481de99a0fd4fc1178e61d2157908ae166e31d","bytes":73316},"tikbalang.glb":{"sha":"c3bddc423742d31223c627ceab99b2a37ba321bde8ddad4e1368e0a8ab2ea965","bytes":179204},"tomb.glb":{"sha":"2a4a90f658a71085bc978fb3b55ce0fbcca01aaf4a1d71bef702a45c2cb7e1cd","bytes":19308},"twin-moon.glb":{"sha":"01a8a5a6c3869f9ab8592c89f9ef6823bddb2c21f63ea438f1a152a808d0873d","bytes":149080},"twin-sun.glb":{"sha":"8747d9456b2ee53a92c097dfbd94717cd43d864b2d92f9235a1b435b1754eeee","bytes":145220},"tyr.glb":{"sha":"a318b076b40f81a498b6db99467f3063b398ce0ef91d42d22f879680eeae1f3c","bytes":166484},"uktena.glb":{"sha":"b01bd53d51fb958b37b04ef7cf901c629014ba12cfaeac108363b3d9d30d9947","bytes":330196},"wolf.glb":{"sha":"174087e5bf8a6b9ea3534d1eb01216e85acff5e6efa2d364b4ac8baf04cc4c86","bytes":45768},"First-Lift-Pilot.glb":{"sha":"6a4ef1499ab09efef768a62c579f41461c878c6756aa1432042ef116b79ced50","bytes":114460},"Maize-Passage.glb":{"sha":"5995da861d1ec4becdc3c9c58e55f8779d3267901034babc2f71525b709846e7","bytes":1954116},"Scout-Flight.glb":{"sha":"65665f75d454ae20c6b066081df0191c15e68242eba81a5c1362af18b8a239c7","bytes":218836},"varaha.glb":{"sha":"f0dd6bc7dc776fe2dcc6704e39e547793dbdfd419af97b67cbb8a1d2a8ceac86","bytes":232680}};
+// The immutable URL and the decoded model must both match this release.
+async function getModel(name) {
+  const entry = models[name];
+  const file = '../../assets/' + entry.sha + '.bin';
+  let problem;
+  for (const [attempt, url] of [new URL(file, location.href), new URL('assets/' + entry.sha + '.bin', 'https://maxwellanth.github.io/visitor/')].entries()) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 18000);
+    try {
+      const response = await fetch(url, {
+        signal: controller.signal, credentials: 'omit', cache: attempt ? 'reload' : 'default'
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const packed = await response.arrayBuffer();
+      const bytes = new Uint8Array(packed);
+      const buffer = bytes[0] === 31 && bytes[1] === 139
+        ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+        : packed;
+      if (new DataView(buffer).getUint32(0, true) !== 0x46546c67 || buffer.byteLength !== entry.bytes)
+        throw new Error('Invalid model data');
+      if (globalThis.crypto?.subtle) {
+        const hash = await crypto.subtle.digest('SHA-256', buffer);
+        const hex = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,'0')).join('');
+        if (hex !== entry.sha) throw new Error('Invalid model checksum');
+      }
+      return buffer;
+    } catch (err) { problem = err; }
+    finally { clearTimeout(timer); }
+  }
+  console.error(name, problem);
+  const status = document.getElementById('fade') || document.getElementById('msg');
+  if (status) {
+    status.hidden = false;
+    const retry = document.createElement('button'), lite = document.createElement('a');
+    retry.textContent='Reload'; retry.onclick=()=>location.reload();
+    lite.textContent='Lightweight game'; lite.target='_top'; lite.href='../../?play=lite';
+    status.replaceChildren('Could not download ' + name + '. Check your connection.', retry, lite);
+  }
+  return new Promise(() => {}); // Let a later selection supersede this request.
+}
+
+const names=Object.keys(models),meta={"UFO-01-Origins.glb":{"d":[16.0,4.800000191,12.0],"low":[-8.0,-0.880000114,-6.0],"label":"01 Origins","group":"Scene"},"UFO-02-Awakening.glb":{"d":[18.0,6.215000004,16.483999252],"low":[-9.0,-0.215000004,-8.241999626],"label":"02 Awakening","group":"Scene"},"UFO-03-Orbital-Hangar.glb":{"d":[74.017963409,29.897912025,47.012001038],"low":[-37.013069153,-14.891171455,-30.020000458],"label":"03 Orbital Hangar","group":"Scene"},"UFO-04-Divine-Watch.glb":{"d":[39.856702805,29.904477119,21.437000751],"low":[-19.857128143,-14.915819168,-16.020000458],"label":"04 Divine Watch","group":"Scene"},"UFO-05-Descent.glb":{"d":[49.832807541,29.8046875,25.927612185],"low":[-24.879537582,-14.974664688,-25.020000458],"label":"05 Descent","group":"Scene"},"UFO-06-Limestone.glb":{"d":[88.0,13.449880089,88.0],"low":[-44.0,-0.245000005,-44.0],"label":"06 Limestone","group":"Scene"},"UFO-07-Witness.glb":{"d":[80.0,10.216000289,90.0],"low":[-40.0,-0.206,-45.0],"label":"07 Witness","group":"Scene"},"UFO-08-Buried-Vessel.glb":{"d":[20.0,8.102409482,20.0],"low":[-10.0,-0.971920609,-11.0],"label":"08 Buried Vessel","group":"Scene"},"UFO-09-Memory.glb":{"d":[23.973185539,29.483250618,18.132000446],"low":[-11.977609634,-14.995483398,-12.020000458],"label":"09 Memory","group":"Scene"},"UFO-10-Memory-Garden.glb":{"d":[45.819192886,29.91627121,35.437000275],"low":[-23.013839722,-14.990480423,-26.020000458],"label":"10 Memory Garden","group":"Scene"},"UFO-11-Sea-Gate.glb":{"d":[90.0,5.928999782,80.0],"low":[-45.0,-1.228999972,-40.0],"label":"11 Sea Gate","group":"Scene"},"UFO-12-Century.glb":{"d":[41.491716385,29.325757027,23.170000553],"low":[-20.809926987,-14.410714149,-19.020000458],"label":"12 Century","group":"Scene"},"UFO-13-Pier-07.glb":{"d":[73.438220978,32.706511497,39.912000418],"low":[-36.764339447,-14.720616341,-36.020000458],"label":"13 Pier 07","group":"Scene"},"UFO-Ancient.glb":{"d":[1.484225777,1.921779921,1.422200089],"low":[-0.734869797,0.166419997,-0.658334496],"label":"Ancient","group":"Standalone"},"UFO-Arcturian.glb":{"d":[1.071518297,2.201679481,0.622779634],"low":[-0.538975621,-0.00927956,-0.301456807],"label":"Arcturian","group":"Standalone"},"UFO-Earthbound.glb":{"d":[0.790409674,1.929999076,0.595531354],"low":[-0.414355703,-0.007999621,-0.304807908],"label":"Earthbound","group":"Standalone"},"UFO-Grey.glb":{"d":[0.444829925,1.468319655,0.37259354],"low":[-0.201710534,-0.005519739,-0.199435261],"label":"Grey","group":"Standalone"},"UFO-Mantid.glb":{"d":[0.941623087,2.272945455,1.137784434],"low":[-0.465163716,0.013800001,-0.591994346],"label":"Mantid","group":"Standalone"},"UFO-Nordic.glb":{"d":[1.209870267,2.393198872,0.74062521],"low":[-0.587808863,-0.009919531,-0.379931347],"label":"Nordic","group":"Standalone"},"UFO-Reptilian.glb":{"d":[1.135593308,2.300701491,1.77997167],"low":[-0.558491766,-0.008959576,-1.359534511],"label":"Reptilian","group":"Standalone"},"UFO-Starborne.glb":{"d":[0.854605843,1.982999168,0.609568849],"low":[-0.435610857,-0.007999621,-0.379813751],"label":"Starborne","group":"Standalone"},"UFO-Altar.glb":{"d":[1.059999943,1.145999998,1.059999943],"low":[-0.529999971,0.002000004,-0.529999971],"label":"Altar","group":"Standalone"},"UFO-Console.glb":{"d":[1.517981509,2.15350008,0.77019956],"low":[-0.758990754,0.0,-0.38509978],"label":"Console","group":"Standalone"},"UFO-Crate.glb":{"d":[1.236399975,1.078000044,1.236399975],"low":[-0.618199988,0.01099999,-0.618199988],"label":"Crate","group":"Standalone"},"UFO-Dwelling.glb":{"d":[5.174400306,4.074840178,5.749744548],"low":[-2.587200153,-0.002639966,-2.171400061],"label":"Dwelling","group":"Standalone"},"UFO-Earth.glb":{"d":[2.340594285,2.340594148,2.310272294],"low":[-1.170297074,-1.170297074,-1.149999976],"label":"Earth","group":"Standalone"},"UFO-Freighter.glb":{"d":[8.920000076,2.153999805,2.713999748],"low":[-4.900000095,-1.076999903,-1.356999874],"label":"Freighter","group":"Standalone"},"UFO-Palm.glb":{"d":[4.821600052,4.960999942,4.585613964],"low":[-2.410800026,-0.008200017,-2.292806982],"label":"Palm","group":"Standalone"},"UFO-Pod.glb":{"d":[1.518000007,2.933000058,1.479940534],"low":[-0.759000003,0.003500015,-0.739970267],"label":"Pod","group":"Standalone"},"UFO-Portal.glb":{"d":[6.133917809,5.675000072,2.593000054],"low":[-3.066958904,-1.228999972,-1.84800005],"label":"Portal","group":"Standalone"},"UFO-Pyramid.glb":{"d":[25.979999542,9.0,25.979999542],"low":[-12.989999771,0.0,-12.989999771],"label":"Pyramid","group":"Standalone"},"UFO-Ringworld.glb":{"d":[12.289785518,12.564314365,5.312049961],"low":[-6.112059613,-6.278419018,-2.656025037],"label":"Ringworld","group":"Standalone"},"UFO-Scout.glb":{"d":[7.328210478,2.727869749,8.768352981],"low":[-3.664105239,-0.047869682,-3.664105239],"label":"Scout","group":"Standalone"},"UFO-Star-Core.glb":{"d":[4.822436195,5.46445688,5.689752364],"low":[-2.411218097,-2.73222844,-2.844876182],"label":"Star Core","group":"Standalone"},"UFO-Tree.glb":{"d":[4.91632338,4.959933042,6.075080192],"low":[-2.465466459,-0.116975437,-2.961332925],"label":"Tree","group":"Standalone"},"01-shiva.glb":{"d":[1.980000019,1.980000019,0.752448967],"low":[-0.99000001,-1.8e-08,-0.291609824],"label":"Shiva","group":"South Asia I"},"02-vishnu.glb":{"d":[1.299464623,2.119999981,0.787579057],"low":[-0.649732312,-5e-09,-0.33659935],"label":"Vishnu","group":"South Asia I"},"03-brahma.glb":{"d":[1.348501018,2.200000036,0.76363331],"low":[-0.674250509,-1.3e-08,-0.349301219],"label":"Brahma","group":"South Asia I"},"04-ganesha.glb":{"d":[1.226888586,1.929999998,0.604247447],"low":[-0.59150158,-8e-09,-0.203147516],"label":"Ganesha","group":"South Asia I"},"05-durga.glb":{"d":[1.457701063,2.070000001,0.658860383],"low":[-0.728850531,-2.7e-08,-0.321843147],"label":"Durga","group":"South Asia I"},"06-lakshmi.glb":{"d":[1.195262266,1.950000012,0.676856788],"low":[-0.597631133,5e-09,-0.309607893],"label":"Lakshmi","group":"South Asia I"},"07-saraswati.glb":{"d":[1.045783033,1.88999997,0.617150502],"low":[-0.533323158,2.6e-08,-0.300081491],"label":"Saraswati","group":"South Asia I"},"08-krishna.glb":{"d":[0.948847055,1.779999991,0.527532479],"low":[-0.474423528,-5e-09,-0.277808517],"label":"Krishna","group":"South Asia I"},"09-hanuman.glb":{"d":[1.338268571,2.180000022,0.857410439],"low":[-0.636304874,-2.6e-08,-0.327935487],"label":"Hanuman","group":"South Asia I"},"10-parvati.glb":{"d":[1.080108047,1.869999997,0.691355371],"low":[-0.540054023,7e-09,-0.316239834],"label":"Parvati","group":"South Asia II"},"11-kali.glb":{"d":[1.429783469,2.189999974,0.81060059],"low":[-0.714891734,1.9e-08,-0.247564957],"label":"Kali","group":"South Asia II"},"12-rama.glb":{"d":[1.181097553,1.940000004,0.671623396],"low":[-0.620827601,-1.8e-08,-0.328077674],"label":"Rama","group":"South Asia II"},"13-sita.glb":{"d":[0.999244332,1.730000012,0.598921903],"low":[-0.499622166,-2e-09,-0.292564124],"label":"Sita","group":"South Asia II"},"14-murugan.glb":{"d":[1.014280081,1.909999987,0.607933964],"low":[-0.50714004,1.8e-08,-0.296966374],"label":"Murugan","group":"South Asia II"},"15-ganga.glb":{"d":[1.418057855,2.03000003,0.842700104],"low":[-0.626544654,-1.7e-08,-0.393345833],"label":"Ganga","group":"South Asia II"},"16-surya.glb":{"d":[1.210404038,2.250000006,0.774755196],"low":[-0.605202019,2e-08,-0.354388595],"label":"Surya","group":"South Asia II"},"17-indra.glb":{"d":[1.189772964,2.210000016,0.713119926],"low":[-0.594886482,2e-09,-0.348348081],"label":"Indra","group":"South Asia II"},"18-agni.glb":{"d":[1.144559272,2.120000023,0.684078832],"low":[-0.573898979,-2.7e-08,-0.334161967],"label":"Agni","group":"South Asia II"},"19-nuwa.glb":{"d":[1.75197947,2.439999988,1.382140636],"low":[-0.798085749,0.0,-0.586939454],"label":"Nüwa","group":"East Asia"},"20-change.glb":{"d":[1.028428912,1.880000044,0.629710449],"low":[-0.514214456,-1.7e-08,-0.301108956],"label":"Chang’e","group":"East Asia"},"21-mazu.glb":{"d":[1.223500729,1.959999982,0.71338011],"low":[-0.611750364,2.1e-08,-0.384057909],"label":"Mazu","group":"East Asia"},"22-guanyin.glb":{"d":[1.464927207,2.020000009,0.828639832],"low":[-0.848836313,-2.4e-08,-0.386782944],"label":"Guanyin","group":"East Asia"},"23-jade-emperor.glb":{"d":[1.466952324,2.349999965,0.855328223],"low":[-0.733476162,2.3e-08,-0.46047762],"label":"Jade Emperor","group":"East Asia"},"24-amaterasu.glb":{"d":[1.431340111,2.200000021,0.759880592],"low":[-0.632413208,-0.0,-0.397030085],"label":"Amaterasu","group":"East Asia"},"25-susanoo.glb":{"d":[1.285653472,2.089999973,0.705778552],"low":[-0.642826736,1.7e-08,-0.344761938],"label":"Susanoo","group":"East Asia"},"26-inari.glb":{"d":[1.113098954,1.899999962,0.619310395],"low":[-0.596468663,1.3e-08,-0.302523583],"label":"Inari","group":"East Asia"},"27-princess-bari.glb":{"d":[1.0925951,1.770000021,0.71210966],"low":[-0.54629755,-8e-09,-0.342966557],"label":"Princess Bari","group":"East Asia"},"28-dewi-sri.glb":{"d":[1.082676645,1.739999992,0.602383894],"low":[-0.580166455,1.1e-08,-0.294255257],"label":"Dewi Sri","group":"Southeast & Central Asia"},"29-nyai-roro-kidul.glb":{"d":[1.354276853,2.07999998,0.923002719],"low":[-0.598364115,2.6e-08,-0.375654012],"label":"Nyai Roro Kidul","group":"Southeast & Central Asia"},"30-mae-phosop.glb":{"d":[1.095121155,1.760000011,0.609307848],"low":[-0.586835037,-2.1e-08,-0.297637492],"label":"Mae Phosop","group":"Southeast & Central Asia"},"31-phra-mae-thorani.glb":{"d":[0.982902112,1.820000009,0.586990583],"low":[-0.474706295,-1e-09,-0.241396636],"label":"Phra Mae Thorani","group":"Southeast & Central Asia"},"32-neang-neak.glb":{"d":[1.292578816,2.019999989,1.019718379],"low":[-0.588813245,0.0,-0.433033317],"label":"Neang Neak","group":"Southeast & Central Asia"},"33-lac-long-quan.glb":{"d":[1.406364417,2.160000006,0.746621342],"low":[-0.621378124,-2.1e-08,-0.390102267],"label":"Lạc Long Quân","group":"Southeast & Central Asia"},"34-au-co.glb":{"d":[2.261217483,1.809999996,0.622112749],"low":[-1.130608742,-5e-09,-0.317870557],"label":"Âu Cơ","group":"Southeast & Central Asia"},"35-green-tara.glb":{"d":[1.024919748,1.88999997,0.656030423],"low":[-0.512459874,2.6e-08,-0.300081491],"label":"Green Tara","group":"Southeast & Central Asia"},"36-umay.glb":{"d":[1.185187936,1.919999985,0.77245793],"low":[-0.592593968,1.4e-08,-0.37203151],"label":"Umay","group":"Southeast & Central Asia"},"37-inanna.glb":{"d":[1.414423045,2.120000023,0.684078832],"low":[-0.64397353,-2.7e-08,-0.334161967],"label":"Inanna","group":"West Asia"},"38-enki.glb":{"d":[1.339785159,2.21999999,0.865231698],"low":[-0.696488321,0.0,-0.403862864],"label":"Enki","group":"West Asia"},"39-utu-shamash.glb":{"d":[1.460036156,2.190000023,0.756426615],"low":[-0.664740763,-4e-09,-0.395225406],"label":"Utu / Shamash","group":"West Asia"},"40-ereshkigal.glb":{"d":[1.275002718,2.200000036,0.765994326],"low":[-0.637501359,-1.3e-08,-0.400224447],"label":"Ereshkigal","group":"West Asia"},"41-marduk.glb":{"d":[1.504144272,2.429999987,0.846075561],"low":[-0.799995026,1.6e-08,-0.442066103],"label":"Marduk","group":"West Asia"},"42-teshub.glb":{"d":[1.538396309,2.31,0.799716544],"low":[-0.728385985,2e-09,-0.390649199],"label":"Teshub","group":"West Asia"},"43-sun-goddess-of-arinna.glb":{"d":[1.568801907,2.160000032,0.62831077],"low":[-0.784400953,-1.6e-08,-0.340213031],"label":"Sun Goddess of Arinna","group":"West Asia"},"44-anahita.glb":{"d":[1.411072387,2.019999961,0.838548855],"low":[-0.623458266,3e-08,-0.391408145],"label":"Anahita","group":"West Asia"},"45-mithra.glb":{"d":[1.346760877,2.069999999,0.781854682],"low":[-0.595043302,7e-09,-0.37356922],"label":"Mithra","group":"West Asia"},"46-ra.glb":{"d":[1.203401331,2.310000048,0.585721928],"low":[-0.603722448,-2.2e-08,-0.220412955],"label":"Ra","group":"Egypt"},"47-isis.glb":{"d":[2.922768619,2.18000003,0.594885128],"low":[-1.461384309,-1.1e-08,-0.290507781],"label":"Isis","group":"Egypt"},"48-osiris.glb":{"d":[1.217246865,2.38000001,0.604425905],"low":[-0.607456109,1e-08,-0.234315231],"label":"Osiris","group":"Egypt"},"49-nephthys.glb":{"d":[0.98086201,2.089999992,0.600214125],"low":[-0.563348149,-7e-09,-0.257036895],"label":"Nephthys","group":"Egypt"},"50-horus.glb":{"d":[1.151306031,2.209999992,0.560366001],"low":[-0.577587276,2.4e-08,-0.210871264],"label":"Horus","group":"Egypt"},"51-anubis.glb":{"d":[1.492691997,2.299999996,0.677603415],"low":[-0.864978162,-2.3e-08,-0.230717242],"label":"Anubis","group":"Egypt"},"52-thoth.glb":{"d":[1.160102031,2.340000023,0.750445396],"low":[-0.596878047,0.0,-0.223275453],"label":"Thoth","group":"Egypt"},"53-maat.glb":{"d":[0.888553045,2.089999973,0.578728657],"low":[-0.486610921,2.3e-08,-0.247450352],"label":"Ma’at","group":"Egypt"},"54-hathor.glb":{"d":[0.9853586,2.180000016,0.602965687],"low":[-0.565930722,1e-09,-0.258215219],"label":"Hathor","group":"Egypt"},"ant-people.glb":{"d":[0.779644907,1.449999987,0.401782036],"low":[-0.389822453,4e-09,-0.228268623],"label":"Ant People • concept","group":"Encounter stories"},"apollo.glb":{"d":[6.819748878,7.039999962,6.819748878],"low":[-3.409874439,0.0,-3.409874439],"label":"Lunar module study","group":"Sites & vehicles"},"archive.glb":{"d":[75.0,56.936733246,129.250808716],"low":[-37.587772369,0.0,-62.727539062],"label":"Polar archive","group":"Sites & vehicles"},"base.glb":{"d":[54.0,19.582014084,46.255079269],"low":[-27.0,0.0,-27.86589241],"label":"Lunar outpost","group":"Sites & vehicles"},"black-ant.glb":{"d":[0.006819776,0.002789245,0.008],"low":[-0.003409888,0.0,-0.003377358],"label":"Black ant form","group":"Opening"},"chang-e.glb":{"d":[3.375329494,2.299999952,2.228043079],"low":[-1.687664747,0.0,-1.11402154],"label":"Robotic lunar lander","group":"Sites & vehicles"},"cherub.glb":{"d":[2.537852299,3.72000005,3.812589811],"low":[-1.26892615,-2.2e-08,-2.047768116],"label":"Winged guardian","group":"Guardians"},"curupira.glb":{"d":[0.667564869,1.239999997,0.344238043],"low":[-0.333782434,1.5e-08,-0.195453227],"label":"Curupira","group":"Encounter stories"},"earth.glb":{"d":[8.016992455,5.947286712,24.000000014],"low":[-4.213265622,-3.088285212,-20.482090726],"label":"Trentren Vilu","group":"Guardians"},"fair.glb":{"d":[1.599093057,1.279999984,0.45750865],"low":[-0.799546529,5e-09,-0.224792436],"label":"Fair folk dancer","group":"Encounter stories"},"flatwoods.glb":{"d":[2.165315212,3.099999994,1.387619019],"low":[-1.082657606,0.0,-0.693809509],"label":"Flatwoods figure","group":"Encounter stories"},"fox.glb":{"d":[0.427274519,0.740000002,1.168534533],"low":[-0.16675874,3e-09,-0.615778625],"label":"Fox messenger","group":"Guardians"},"grey.glb":{"d":[0.528771605,1.319999995,0.368510887],"low":[-0.264385802,9e-09,-0.193422377],"label":"Grey observer","group":"Opening"},"hidden.glb":{"d":[0.935708582,1.619999997,0.560840175],"low":[-0.467854291,-1e-09,-0.273961782],"label":"Hidden folk","group":"Encounter stories"},"ifrit.glb":{"d":[1.442801595,2.679999972,0.913561939],"low":[-0.721400797,1e-09,-0.422431171],"label":"Ifrit","group":"Encounter stories"},"lamassu.glb":{"d":[3.069982613,4.500000015,4.61200399],"low":[-1.534991306,4.9e-08,-2.477138996],"label":"Lamassu","group":"Guardians"},"leshy.glb":{"d":[1.542797209,2.840000016,0.868899658],"low":[-0.817958892,-2e-09,-0.424444079],"label":"Leshy","group":"Encounter stories"},"lion.glb":{"d":[0.90205735,1.439999981,2.060174977],"low":[-0.391115844,2.2e-08,-1.04929316],"label":"Lion","group":"Guardians"},"long.glb":{"d":[4.980459801,3.450167595,14.000000007],"low":[-2.51408619,-1.778224326,-11.974399574],"label":"Lóng","group":"Guardians"},"lugh.glb":{"d":[1.112348914,1.96000001,0.730783059],"low":[-0.556174457,1.2e-08,-0.349167258],"label":"Lugh","group":"Encounter stories"},"maize.glb":{"d":[0.008185445,0.01,0.006013751],"low":[-0.004092723,0.0,-0.00291516],"label":"Maize kernel","group":"Opening"},"menehune.glb":{"d":[0.607359827,1.120000002,0.371327547],"low":[-0.303679913,6e-09,-0.177826062],"label":"Menehune builder","group":"Encounter stories"},"nommo.glb":{"d":[1.315047622,2.039999997,1.037444085],"low":[-0.599048555,0.0,-0.440560728],"label":"Nommo","group":"Encounter stories"},"odin.glb":{"d":[1.072694182,2.020000038,0.642945885],"low":[-0.536347091,-2e-08,-0.314069152],"label":"One-eyed wanderer","group":"Encounter stories"},"panther.glb":{"d":[0.994846477,1.800000006,2.453252636],"low":[-0.386418177,-2e-09,-1.249496341],"label":"Mishipeshu","group":"Guardians"},"prop-ankh.glb":{"d":[0.216000006,0.464850888,0.035999998],"low":[-0.108000003,-0.209000006,-0.017999999],"label":"Ankh","group":"Equipment"},"prop-arrow.glb":{"d":[0.070551455,0.828057081,0.015768203],"low":[-0.035275728,-0.302057058,-0.006928203],"label":"Arrow","group":"Equipment"},"prop-axe.glb":{"d":[0.440812528,1.684488535,0.0667],"low":[-0.220406264,-0.819999993,-0.030999999],"label":"Axe","group":"Equipment"},"prop-blade.glb":{"d":[0.228,0.965077877,0.090066642],"low":[-0.114,-0.180000007,-0.045033321],"label":"Blade","group":"Equipment"},"prop-bolt.glb":{"d":[0.21589449,0.615431532,0.100000001],"low":[-0.129065007,-0.144643262,-0.050000001],"label":"Lightning bolt","group":"Equipment"},"prop-bow.glb":{"d":[0.269040912,1.402435303,0.048],"low":[-0.162963107,-0.701217651,-0.024],"label":"Bow","group":"Equipment"},"prop-bowl.glb":{"d":[0.272000015,0.134,0.272000015],"low":[-0.136000007,0.050000001,-0.136000007],"label":"Bowl","group":"Equipment"},"prop-bud.glb":{"d":[0.090230241,0.424070343,0.045784875],"low":[-0.04495151,-0.112000003,-0.01012216],"label":"Lotus bud","group":"Equipment"},"prop-crescent.glb":{"d":[0.214187235,1.791200161,0.061999999],"low":[-0.106955208,-0.819999993,-0.030999999],"label":"Crescent","group":"Equipment"},"prop-crook.glb":{"d":[0.215058163,1.79239434,0.061999999],"low":[-0.107905753,-0.819999993,-0.030999999],"label":"Crook","group":"Equipment"},"prop-drum.glb":{"d":[0.195588455,0.191000003,0.195550926],"low":[-0.097794227,-0.043000001,-0.097794227],"label":"Drum","group":"Equipment"},"prop-egg.glb":{"d":[0.182292327,0.237693016,0.133254103],"low":[-0.091146164,0.000153493,-0.064555533],"label":"Egg","group":"Equipment"},"prop-feather.glb":{"d":[0.121241719,0.492287412,0.055573783],"low":[-0.032020859,-0.076030329,-0.001669026],"label":"Feather","group":"Equipment"},"prop-fire.glb":{"d":[0.169713572,0.279638851,0.18099881],"low":[-0.084856786,-0.02081942,-0.091385171],"label":"Fire","group":"Equipment"},"prop-flail.glb":{"d":[0.218000002,1.73197031,0.061999999],"low":[-0.108000003,-0.819999993,-0.030999999],"label":"Flail","group":"Equipment"},"prop-flame.glb":{"d":[0.21502699,0.300601449,0.04088459],"low":[-0.107513495,0.032398555,-0.001248],"label":"Flame","group":"Equipment"},"prop-flute.glb":{"d":[0.599999994,0.032000002,0.035994936],"low":[-0.349999994,-0.016000001,-0.016000001],"label":"Flute","group":"Equipment"},"prop-lotus.glb":{"d":[0.191245571,0.382037461,0.188393079],"low":[-0.095635839,-0.104000002,-0.091314405],"label":"Lotus","group":"Equipment"},"prop-lute.glb":{"d":[0.977351442,0.678704619,0.162],"low":[-0.212483838,-0.164787173,-0.039999999],"label":"Veena study","group":"Equipment"},"prop-mace.glb":{"d":[0.291712821,1.765953541,0.291646093],"low":[-0.14585641,-0.819999993,-0.14585641],"label":"Mace","group":"Equipment"},"prop-mirror.glb":{"d":[0.258516669,0.395204112,0.028000001],"low":[-0.129258335,-0.066,-0.014],"label":"Mirror","group":"Equipment"},"prop-mountain.glb":{"d":[0.412,0.277999997,0.412],"low":[-0.206,0.037,-0.206],"label":"Mountain","group":"Equipment"},"prop-orb.glb":{"d":[0.236124352,0.225708496,0.23609516],"low":[-0.118062176,0.016145755,-0.118062176],"label":"Orb","group":"Equipment"},"prop-pen.glb":{"d":[0.079306647,0.369121954,0.022],"low":[-0.011,-0.096000001,-0.011],"label":"Pen","group":"Equipment"},"prop-rabbit.glb":{"d":[0.188309193,0.419366894,0.181999996],"low":[-0.094154596,0.006158652,-0.090999998],"label":"Rabbit","group":"Equipment"},"prop-reeds.glb":{"d":[0.37897867,1.730000019,0.061999999],"low":[-0.189489335,-0.819999993,-0.030999999],"label":"Reeds","group":"Equipment"},"prop-rice.glb":{"d":[0.376226276,0.437564312,0.053989872],"low":[-0.188113138,-0.001557945,-0.022],"label":"Rice","group":"Equipment"},"prop-scales.glb":{"d":[0.628000021,0.318999998,0.217999995],"low":[-0.31400001,0.07,-0.108999997],"label":"Scales","group":"Equipment"},"prop-scroll.glb":{"d":[0.296000004,0.331000011,0.061999999],"low":[-0.148000002,-0.061000001,-0.030999999],"label":"Scroll","group":"Equipment"},"prop-shell.glb":{"d":[0.198931172,0.296999999,0.196072184],"low":[-0.099465586,0.004,-0.09507218],"label":"Conch study","group":"Equipment"},"prop-sistrum.glb":{"d":[0.218000002,1.79131937,0.061999999],"low":[-0.108000003,-0.819999993,-0.030999999],"label":"Sistrum","group":"Equipment"},"prop-skull.glb":{"d":[0.182292327,0.237693016,0.14755553],"low":[-0.091146164,0.000153493,-0.064555533],"label":"Skull","group":"Equipment"},"prop-spear.glb":{"d":[0.115999997,1.850254476,0.067858245],"low":[-0.057999998,-0.819999993,-0.030999999],"label":"Spear","group":"Equipment"},"prop-spoon.glb":{"d":[0.090602316,0.516894229,0.034914466],"low":[-0.045301158,-0.107000001,-0.016914466],"label":"Spoon","group":"Equipment"},"prop-star.glb":{"d":[0.34799999,1.749000013,0.104000002],"low":[-0.173999995,-0.819999993,-0.052000001],"label":"Star","group":"Equipment"},"prop-stone.glb":{"d":[0.174937129,0.239999997,0.131999999],"low":[-0.087468565,0.001,-0.066],"label":"Stone","group":"Equipment"},"prop-stream.glb":{"d":[0.354785036,0.863228269,0.153999999],"low":[-0.036271613,-0.825967431,-0.077],"label":"Stream","group":"Equipment"},"prop-sweets.glb":{"d":[0.272000015,0.183943253,0.272000015],"low":[-0.136000007,0.050000001,-0.136000007],"label":"Sweets","group":"Equipment"},"prop-sword.glb":{"d":[0.214000002,1.097050384,0.060623977],"low":[-0.107000001,-0.183962598,-0.028999999],"label":"Sword","group":"Equipment"},"prop-tablet.glb":{"d":[0.196999997,0.277000008,0.046999999],"low":[-0.098499998,-0.0045,0.0095],"label":"Tablet","group":"Equipment"},"prop-thunder.glb":{"d":[0.153877258,0.495304346,0.088],"low":[-0.076938629,-0.247652173,-0.044],"label":"Thunder","group":"Equipment"},"prop-trident.glb":{"d":[0.247988358,1.850254476,0.067858245],"low":[-0.123994179,-0.819999993,-0.030999999],"label":"Trident","group":"Equipment"},"prop-vase.glb":{"d":[0.272000015,0.239999991,0.272000015],"low":[-0.136000007,0.050000001,-0.136000007],"label":"Vase","group":"Equipment"},"prop-was.glb":{"d":[0.246139981,1.669266522,0.104000002],"low":[-0.111674868,-0.819999993,-0.052000001],"label":"Was scepter","group":"Equipment"},"prop-wave.glb":{"d":[0.545995541,0.698612113,0.500619292],"low":[-0.032159574,-0.663369536,-0.250309646],"label":"Wave","group":"Equipment"},"prop-willow.glb":{"d":[0.720484912,1.579999983,0.061999999],"low":[-0.360242456,-0.819999993,-0.030999999],"label":"Willow","group":"Equipment"},"quetzalcoatl.glb":{"d":[6.403448307,4.930487554,17.999999941],"low":[-3.232396487,-2.286288419,-15.395656527],"label":"Quetzalcoatl","group":"Opening"},"red-ant.glb":{"d":[0.007672248,0.003137901,0.009],"low":[-0.003836124,-0.0,-0.003799528],"label":"Red ant guide","group":"Opening"},"saucer.glb":{"d":[12.0,4.526821321,11.993697643],"low":[-6.0,-2.14076299,-5.990465164],"label":"Survey saucer","group":"Opening"},"sea.glb":{"d":[8.685075172,6.442894007,25.999999886],"low":[-4.564371083,-3.345642313,-22.18893159],"label":"Caicai Vilu","group":"Guardians"},"sedna.glb":{"d":[1.469759107,2.279999975,1.159496337],"low":[-0.669524848,0.0,-0.492391378],"label":"Sedna","group":"Encounter stories"},"spiral.glb":{"d":[26.830553055,32.0,26.830553055],"low":[-13.415276527,0.0,-13.415276527],"label":"Spiral descent","group":"Sites & vehicles"},"spriggan.glb":{"d":[0.77634484,1.370000003,0.448136741],"low":[-0.394578759,1.2e-08,-0.136865124],"label":"Spriggan","group":"Encounter stories"},"stones.glb":{"d":[16.0,6.006549358,15.7067132],"low":[-8.0,0.0,-7.74629879],"label":"Standing stones","group":"Sites & vehicles"},"summit.glb":{"d":[316.140365601,240.0,522.784698486],"low":[-158.440155029,0.0,-264.409423828],"label":"Andean peak","group":"Sites & vehicles"},"thunderbird.glb":{"d":[7.200000168,3.567417622,1.827490687],"low":[-3.600000084,0.087994425,-0.726492882],"label":"Thunderbird","group":"Guardians"},"tikbalang.glb":{"d":[1.596743226,2.669999964,0.937169829],"low":[-0.798371613,2.6e-08,-0.286220372],"label":"Tikbalang","group":"Encounter stories"},"tomb.glb":{"d":[31.0,6.104389191,30.926452637],"low":[-15.5,0.0,-15.463226318],"label":"Passage tomb","group":"Sites & vehicles"},"twin-moon.glb":{"d":[0.977423088,1.709999994,0.555805244],"low":[-0.513768928,-1e-09,-0.271502286],"label":"Hero twin • moon","group":"Encounter stories"},"twin-sun.glb":{"d":[0.932731152,1.720000001,0.559055581],"low":[-0.466365576,6e-09,-0.273090035],"label":"Hero twin • sun","group":"Encounter stories"},"tyr.glb":{"d":[1.292806268,2.04999999,0.709705153],"low":[-0.646403134,1e-08,-0.346680015],"label":"Týr","group":"Encounter stories"},"uktena.glb":{"d":[2.338289472,1.734625296,6.999999999],"low":[-1.228869136,-0.900749854,-5.973943113],"label":"Uktena","group":"Guardians"},"wolf.glb":{"d":[2.04219886,3.51999992,5.194264107],"low":[-0.793230735,2.8e-08,-2.564938784],"label":"Fenrir","group":"Guardians"},"First-Lift-Pilot.glb":{"d":[0.541160008,1.766239591,0.430659401],"low":[-0.270580004,-0.006639686,-0.234584307],"label":"First Lift Pilot","group":"Extension"},"Maize-Passage.glb":{"d":[0.185000002,0.023018619,0.195000004],"low":[-0.090000004,-0.002,-0.059999999],"label":"Maize Passage","group":"Extension"},"Scout-Flight.glb":{"d":[7.32642436,1.882000089,7.32642436],"low":[-3.663212061,0.797999978,-3.663212299],"label":"Scout Flight","group":"Extension"},"varaha.glb":{"d":[1.32738403,2.12,0.804500456],"low":[-0.6636920151700627,1.069674304687851e-08,-0.34383130073547363],"label":"Varaha","group":"Alternate forms"}};
+
+let opt,group;
+function pack(n){return n.startsWith('UFO-')?'UFO':meta[n].group==='Extension'?'First Lift':'VISITOR'}
+names.forEach((n,k)=>{
+ let cat=pack(n)+' · '+meta[n].group;
+ if(cat!==group){opt=document.createElement('optgroup');opt.label=group=cat;pick.append(opt)}
+ opt.append(new Option(meta[n].label,k))
+});
+function units(m){return m<.1?+(m*1000).toFixed(2)+' mm':+m.toFixed(3)+' m'}
+function dims(n){let d=meta[n].d,sm=Math.max(...d)<.1;return d.map(x=>+(x*(sm?1000:1)).toFixed(sm?2:3)).join(' × ')+(sm?' mm':' m')}
+let at=2,ticket=0,parts=[],start,dist,az,el,focus,prog,tri,assetURL;
+const add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,s)=>a.map(x=>x*s),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function rot(q,v){let t=mul(cross(q,v),2);return add(v,add(mul(t,q[3]),cross(q,t)))}
+function init(){
+prog=gl.createProgram();
+function shader(type,source){let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
+shader(gl.VERTEX_SHADER,`#version 300 es
+layout(location=0) in vec3 pt;
+layout(location=1) in vec3 norm;
+uniform vec3 eye,right,up,back;
+uniform vec2 proj;
+uniform vec3 pivot,offset;
+uniform vec2 angle;
+layout(location=2) in vec4 tint;
+out vec3 N,W,C;
+uniform float ortho,near2;
+
+vec3 turn(vec3 q){
+float a=angle.y;float b=angle.x;
+q.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*q.yz;
+q.xz=mat2(cos(b),-sin(b),sin(b),cos(b))*q.xz;
+return q;
+}
+void main(){W=turn(pt-pivot)+pivot+offset;vec3 v=W-eye;float d=-dot(v,back);gl_Position=vec4(dot(v,right)*proj.x,dot(v,up)*proj.y,1.00005*d-near2,d);
+if(ortho>0.)gl_Position=vec4(dot(v,right)*proj.x/ortho,dot(v,up)*proj.y/ortho,clamp((d/ortho-6.)*.025,-.99,.99),1.);
+N=turn(norm);C=tint.rgb;}`);
+shader(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+in vec3 N,W,C;
+uniform vec3 actor;
+uniform int stage;
+uniform float tm;
+uniform vec3 eye;
+uniform vec4 base;
+uniform vec3 em;
+out vec4 color;
+void main(){vec3 n=normalize(N);vec3 l=vec3(.38)+vec3(1.04,.96,.84)*max(dot(n,normalize(vec3(-.7,1.,.7))),0.)+vec3(.27,.47,.67)*max(dot(n,normalize(vec3(.66,.45,-.8))),0.);vec3 c=base.rgb*l*C+em;
+if(stage==1){
+ if(W.y<.25){
+  float shade=smoothstep(2.1,3.9,length(W.xz));c*=.49+.51*shade;
+  c*=.32+.68*smoothstep(.12,.56,length(W.xz-actor.xz));
+  c+=vec3(.005,.15,.2)*exp(-3.*abs(length(W.xz-vec2(.94,4.93))-.73))*(.75+.25*cos(5.*tm));
+ }
+ c+=vec3(.55,.19,.025)*max(dot(n,normalize(vec3(7.8,5.41,-6.)-W)),0.)*max(0.,1.-distance(W,vec3(7.8,5.41,-6.))*.13);
+}
+if(stage==2){
+ if(W.y<8.025)c*=.56+.44*smoothstep(1.,3.,length(W.xz-actor.xz));
+ c=mix(c,vec3(.73,.71,.56),smoothstep(21.,70.,distance(W,eye))*.8);
+}
+if(stage==4){
+ float glow=length((W-actor).xz)*1000.;
+ if(W.y<.00012)c*=.29+.71*smoothstep(.5,4.1,glow);
+ if(W.y<.00012)c+=vec3(.5,.2,.025)*max(0.,n.y)*exp(-.18*glow);else c+=vec3(.025,.038,.045)*exp(-.15*glow);
+ c=mix(c,vec3(.062,.082,.18),smoothstep(.039,.074,length(eye-W))*.82);
+}
+if(stage==3)c+=vec3(.06,.3,.37)*pow(1.-abs(dot(n,normalize(eye-W))),3.);
+color=vec4(pow(max(vec3(0.),c),vec3(.4545)),base.a);}`);
+gl.vertexAttrib4f(2,1,1,1,1);gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+}
+const cache={},loc=n=>cache[n]??(cache[n]=gl.getUniformLocation(prog,n));
+function clearGPU(){
+for(let p of parts){gl.deleteVertexArray(p.va);p.buffers.forEach(b=>gl.deleteBuffer(b))}parts=[];tri=0;}
+function read(buf,slot=-1){
+if(slot<0)clearGPU();
+let size=new DataView(buf).getUint32(12,true),doc=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,size))),cam,lo=[Infinity,Infinity,Infinity],hi=mul(lo,-1);
+function arr(k){let a=doc.accessors[k],b=doc.bufferViews[a.bufferView],T=({5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array})[a.componentType];return new T(buf,28+size+(a.byteOffset||0)+(b.byteOffset||0),a.count*(a.type=='VEC3'?3:a.type=='VEC4'?4:1))}
+function visit(ind,parent,id=ind){
+let n=doc.nodes[ind];n.scale??=[1,1,1];n.rotation??=[0,0,0,1];n.translation??=zero;
+if(slot<0&&!inVault&&stage===2&&ind===43)n.scale=[1,1,1];
+let tr=(v,normal=false)=>{let a=rot(n.rotation,v.map((x,i)=>normal?x/n.scale[i]:x*n.scale[i]));return parent(normal?a:add(a,n.translation),normal)};
+if(n.camera!=null)cam=n;
+if(n.mesh!=null)for(let pr of doc.meshes[n.mesh].primitives){
+let p=arr(pr.attributes.POSITION).slice(),m=arr(pr.attributes.NORMAL).slice(),idx=arr(pr.indices),mat=doc.materials[pr.material],va=gl.createVertexArray(),buffers=[];
+for(let i=0;i<p.length;i+=3){let v=tr([p[i],p[i+1],p[i+2]]);p.set(v,i);m.set(tr([m[i],m[i+1],m[i+2]],true),i);for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],v[j]);hi[j]=Math.max(hi[j],v[j])}}
+gl.bindVertexArray(va);[p,m,idx].forEach((v,i)=>{let b=gl.createBuffer(),t=i==2?gl.ELEMENT_ARRAY_BUFFER:gl.ARRAY_BUFFER;buffers.push(b);gl.bindBuffer(t,b);gl.bufferData(t,v,gl.STATIC_DRAW);if(i<2){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0)}});
+if(pr.attributes.COLOR_0!=null){let b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr(pr.attributes.COLOR_0),gl.STATIC_DRAW);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,0,0)}
+let col=mat.pbrMetallicRoughness?.baseColorFactor||[1,1,1,1],em=mat.emissiveFactor||[0,0,0];parts.push({slot,id,ind,mat:mat.name,va,buffers,col,em,len:idx.length,type:doc.accessors[pr.indices].componentType});tri+=idx.length/3
+}
+for(let child of n.children||[])visit(child,tr,id)}
+for(let k of doc.scenes[doc.scene||0].nodes)visit(k,v=>v);
+parts.sort((a,b)=>b.col[3]-a.col[3]);
+if(slot>=0)return;
+if(cam){let back=rot(cam.rotation,[0,0,1]),d=[11.7,4.35,18.8,8.6,2.1,21,12,10,7,9.5,11,12.3,12.9][at];start=[add(cam.translation,mul(back,-d)),d,Math.atan2(back[0],back[2]),Math.asin(back[1]),Math.tan(doc.cameras[0].perspective.yfov/2),true]}
+else start=[mul(add(lo,hi),.5),Math.max(...add(hi,mul(lo,-1)))*1.9,.32,.19,.322,false];
+setup()}
+let launch=0,stage=1,inVault=false,paused=false,loading=true,modeIndex=0,clock=0,time0=0,px=.35,pz=9.25,yaw=0,pitch=.23,heading=-.27,phase=0,stride=0,fx=-5,fz=11,drop=0,done=false,tip='',until=0;
+const keys=new Set(),touch=[0,0],clamp=(q,a,b)=>Math.min(b,Math.max(a,q)),zero=[0,0,0],player=[-.46,0,7.7],pi=Math.PI;
+let ctx,active='',lastButtons=[],hadPad=false,requestDraw=true;
+function wake(){try{ctx??=new AudioContext();if(ctx.state==='suspended')ctx.resume()}catch{}}
+function sound(f,len=.15){if(!ctx||ctx.state!=='running')return;let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.052;g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+len);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+len)}
+function note(t){tip=t;until=clock+2.3}
+function fillPyramid(){
+ let p=[],m=[],idx=[];
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+ let x=2*i-3,z=2*j-3;
+ for(let axis of [0,1,2])for(let sign of [-1,1]){
+ let v=[x,7.49,z],normal=[0,0,0],sizes=[.988,.49,.988];v[axis]+=sizes[axis]*sign;normal[axis]=sign;
+ let k=p.length/3;for(let [a,b] of [[-1,-1],[-1,1],[1,1],[1,-1]]){
+ let vertex=v.slice(),l=(axis+1)%3,r=(axis+2)%3;vertex[l]+=a*sizes[l];vertex[r]+=b*sizes[r];p.push(...vertex);m.push(...normal)
+ }
+ idx.push(k,k+1,k+2,k,k+2,k+3)
+ }}
+ let va=gl.createVertexArray(),buffers=[];gl.bindVertexArray(va);
+ [new Float32Array(p),new Float32Array(m),new Uint16Array(idx)].forEach((v,i)=>{let b=gl.createBuffer(),t=i===2?gl.ELEMENT_ARRAY_BUFFER:gl.ARRAY_BUFFER;buffers.push(b);gl.bindBuffer(t,b);gl.bufferData(t,v,gl.STATIC_DRAW);if(i<2){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0)}});
+ parts.unshift({va,buffers,col:[.76,.386,.123,1],em:zero,len:idx.length,type:gl.UNSIGNED_SHORT,id:-1})
+}
+function setup(){
+ if(!inVault&&stage===2)fillPyramid();
+ [focus,dist,az,el]=start;requestDraw=true
+}
+async function load(i){
+ let t=++ticket;loading=true;start=null;at=(i+names.length)%names.length;pick.value=at;let n=names[at];
+ $('fade').hidden=false;$('fade').textContent=inVault?'Loading '+pick.selectedOptions[0].text+'…':stage===1?'Orbital hangar  /  Deck 01':'Descending to Giza…';
+ let buf=await getModel(n);
+ if(t!==ticket)return;
+ if(assetURL)URL.revokeObjectURL(assetURL);assetURL=URL.createObjectURL(new Blob([buf],{type:'model/gltf-binary'}));save.href=assetURL;save.download=n;
+ read(buf);$('fade').hidden=true;loading=false;document.body.className=inVault?'vault':stage===2?'flight':'';
+ $('vaultbar').hidden=!inVault;$('act').hidden=inVault;$('vault').textContent=inVault?'△ Mission':'△ Models';info()
+}
+function resetStage(){
+ launch=0;yaw=0;pitch=stage===1?.21:.62;until=0;
+ if(stage===1){px=.35;pz=9.25;heading=-.27;stride=0}
+ else{fx=-5;fz=11;drop=0;done=false}
+}
+function restart(){pause(false);cleared=false;lab=false;layout();stage=1;inVault=false;resetStage();load(2)}
+function changeVault(){if(launch||loading||paused)return;if(lab){lab=false;inVault=false;layout()}inVault=!inVault;sound(512);inVault?load(modeIndex):resumeWorld()}
+function cycle(v){if(lab&&!loading&&!paused){preset=(preset+v+sets.length)%sets.length;compare();return}if(!inVault||loading||paused)return;modeIndex=(at+v+names.length)%names.length;load(modeIndex);sound(360)}
+function pause(value){paused=value;$('modal').hidden=!value;keys.clear();touch.fill(0);$('nub').style.transform='none';requestDraw=true}
+function near(){return Math.hypot(px-.94,pz-4.93)<1.55}
+function gap(){return Math.hypot(fx-1,fz-5)}
+function action(){
+ if(paused||loading||launch)return;
+ if(inVault){cycle(1);return}if(stage>=3){interact();return}
+ if(stage===1){
+  if(!near()){note('Follow the cyan path to the open ramp');sound(148);return}
+  sound(262,.44);launch=.001;until=0
+ }else if(done)beginStory();
+ else if(!drop){
+  if(gap()>.67){note('Center the block above the cyan outline');sound(144);return}
+  sound(376);drop=.001
+ }
+}
+function back(){if(paused)pause(false);else if(lab)toggleLab();else if(inVault)changeVault();else if(stage>=2)restart();else pause(true)}
+function home(){if(!loading&&!paused){if(lab){scaleZoom=1;requestDraw=true}else if(inVault)setup();else if(stage>=3)beginStory();else resetStage();sound(232)}}
+function show(id,t){if($(id).textContent!==t)$(id).textContent=t}
+function info(){
+ let a,b,c,d,e;
+ if(lab){labInfo();return}else if(!inVault&&stage>=3){storyInfo();return}else if(inVault){a='MODEL VAULT   /   '+(at+1)+' OF '+names.length;b=pick.selectedOptions[0].text;c=dims(names[at])+' · '+tri.toLocaleString()+' TRI';d='Right stick to orbit   ·   L2 / R2 to zoom   ·   △ to return'}
+ else if(launch){a='01   /   DEPARTURE';b='Lifting off';c='DESTINATION   /   GIZA';d='';e='In transit'}
+ else if(stage===1){let close=near();a='01   /   ORBITAL HANGAR';b=close?'Board the scout disc':'Walk to the ramp';c=close?'READY TO BOARD':Math.hypot(px-.94,pz-4.93).toFixed(1)+' M   /   RAMP';d='WASD or left stick to move   ·   Drag to look   ·   Shift or R2 to run';e='✕  Board'}
+ else{
+ let lock=gap()<=.67;
+ a=done?'02   /   MISSION COMPLETE':'02   /   GIZA';b=done?'Stone seated':drop?'Lowering block':lock?'Release the stone':'Align the limestone';
+ let x=(1-fx)*Math.cos(yaw)+(fz-5)*Math.sin(yaw),z=(fz-5)*Math.cos(yaw)-(1-fx)*Math.sin(yaw);c=done?'1 / 1    •    FIRST LIFT':lock||drop?'ALIGNED':gap().toFixed(1)+' M   '+(Math.abs(x)>.4?(x>0?'→ ':'← '):'')+(Math.abs(z)>.4?(z>0?'↑':'↓'):'');
+ d=done?'A new signal from Maize Mountain · ✕ to enter':drop?'Gravity field engaged':'Left stick to fly   ·   R2 for precision   ·   Right stick to look';e=done?'✕  Maize Mountain':'✕  Release'
+ }
+ show('tag',a);show('title',b);show('stats',c);show('hint',!inVault&&until>clock?tip:d);if(e)show('act',e)
+}
+function onButton(i){
+ if(i===9){pause(!paused);return}
+ if(paused){if(i===1)pause(false);return}
+ if(loading)return;
+ if(i===12)toggleLab();if(i===13)beginStory();if(i===0)action();if(i===1)back();if(i===2)home();if(i===3)changeVault();if(i===4||i===14)cycle(-1);if(i===5||i===15)cycle(1)
+}
+const bnames=['✕','○','□','△','L1','R1','L2','R2','Share','Options','L3','R3','↑','↓','←','→','PS','Touchpad'];
+function dead(v){return Math.sign(v)*Math.max(0,(Math.abs(v)-.15)/.85)}
+function controller(){
+ let pad=null;try{let all=Array.from(navigator.getGamepads?.()||[]).filter(x=>x&&x.connected!==false);pad=all.find(x=>x.buttons.some(b=>b.pressed))||all.find(x=>x.id===active)||all[0]}catch{}
+ if(!pad){if(hadPad){pause(true);hadPad=false;lastButtons=[]}show('pad','Press ✕ to connect');$('pad').className='';show('live','No controller detected.\nKeyboard and touch controls are available.');return [0,0,0,0,0,0]}
+ active=pad.id;hadPad=true;let btn=pad.buttons.map(b=>b.pressed||b.value>.54),axes=[0,1,2,3].map(i=>pad.axes[i]||0);
+ let live=btn.map((b,i)=>b?bnames[i]||i:'').filter(Boolean).join(' ');
+ show('pad',live||'● Pad connected');$('pad').className='ok';
+ if(paused)show('live',pad.id+'\n'+(pad.mapping==='standard'?'Standard mapping':'Unmapped pad · button order may vary')+'\nL  '+axes.slice(0,2).map(x=>x.toFixed(2)).join('   ')+'    R  '+axes.slice(2).map(x=>x.toFixed(2)).join('   ')+'\n'+(live||'No buttons pressed'));
+ for(let i=0;i<btn.length;i++)if(btn[i]&&!lastButtons[i]){onButton(i);break}
+ lastButtons=btn;return [...axes.map(dead),pad.buttons[6]?.value||0,pad.buttons[7]?.value||0]
+}
+const key=k=>keys.has(k)?1:0;
+function valid(x,z){
+ if(Math.abs(x)>7.05||z< -6.5||z>12.6||Math.hypot(x,z)<3.86)return false;
+ if(Math.abs(x)>5.02&&Math.abs(x)<6.98&&z> -2.45&&z<2.81)return false;
+ if(Math.hypot(x-3.61,z-1)<.73)return false;
+ return true
+}
+function simulate(dt,input){
+ if(launch){launch+=dt;if(launch>=1.55){sound(392,.45);stage=2;resetStage();load(5)}return}
+ const [lx,ly,rx,ry,l2,r2]=input;let x=lx+key('d')-key('a')+touch[0],z=ly+key('s')-key('w')+touch[1],mag=Math.max(1,Math.hypot(x,z));
+ x/=mag;z/=mag;let u=rx+key('arrowright')-key('arrowleft'),v=ry+key('arrowdown')-key('arrowup');
+ if(lab){if(l2||r2||v||z)zoom(Math.exp((l2-r2+v+z)*dt));return}if(!inVault&&stage>=3){advance(dt,x,z,r2);return}if(inVault){if(u||v||l2||r2||x||z){az-=(u+x)*dt*2.6;el=clamp(el+(v+z)*dt*1.9,-1.5,1.5);zoom(Math.exp((l2-r2)*dt*1.85))}return}
+ yaw-=u*dt*2.28;pitch=clamp(pitch+v*dt*1.65,stage===1?-.04:.23,stage===1?.81:1.26);
+ let dx=x*Math.cos(yaw)+z*Math.sin(yaw),dz=z*Math.cos(yaw)-x*Math.sin(yaw);
+ if(stage===1){
+  let speed=(r2>.25||key('shift')?5:2.7)*dt,oldX=px,oldZ=pz;
+  if(valid(px+dx*speed,pz))px+=dx*speed;if(valid(px,pz+dz*speed))pz+=dz*speed;
+  let distance=Math.hypot(px-oldX,pz-oldZ);
+  if(distance>.0001){
+   let goal=Math.atan2(dx,dz)-.27078;heading+=Math.atan2(Math.sin(goal-heading),Math.cos(goal-heading))*Math.min(1,dt*14);phase+=distance*5.8
+  }
+  stride+=((distance>.0001?1:0)-stride)*Math.min(1,dt*16)
+ }else if(!drop){
+  let speed=(r2>.2||key('shift')?1.32:5.9)*dt;
+  fx=clamp(fx+dx*speed,-10,10);fz=clamp(fz+dz*speed,-6,17)
+ }else if(!done){
+  drop=Math.min(1,drop+dt*.88);fx+=(1-fx)*Math.min(1,dt*14);fz+=(5-fz)*Math.min(1,dt*14);
+  if(drop===1){fx=1;fz=5;done=true;sound(520,.3);setTimeout(()=>sound(780,.4),150)}
+ }
+}
+function zoom(v){if(lab){scaleZoom=clamp(scaleZoom/v,.5,5);requestDraw=true;return}if(inVault&&start){dist=clamp(dist*v,start[1]*.05,start[1]*5);requestDraw=true}}
+function render(){
+ let r=Math.min(1.6,devicePixelRatio,1850/cv.clientWidth),w=Math.round(cv.clientWidth*r),h=Math.round(cv.clientHeight*r);if(w<1||h<1)return;
+ if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
+ let a=w/h,f=start[4]*Math.max(1,(start[5]?1.69:.86)/a),height=Math.hypot(px,pz)<5?.21:0;
+ if(lab){renderLab(w,h);return}
+ if(!inVault&&stage>=3){renderStory(w,h);return}
+ gl.uniform1f(loc('ortho'),0);gl.uniform1f(loc('near2'),inVault?Math.min(.039,dist*.03):.039);
+ if(!inVault){
+ az=yaw;el=pitch;
+ if(stage===1){
+  focus=[px,1.46+height,pz];dist=5.03;f=.47*Math.max(1,1.1/a);
+  let cx=Math.sin(yaw)*Math.cos(el),cz=Math.cos(yaw)*Math.cos(el);
+  for(let i=.45;i<5;i+=.15)if(Math.hypot(px+cx*i,pz+cz*i)<3.86&&focus[1]+Math.sin(el)*i<2.96){dist=Math.max(.35,i-.22);break}
+ }else{
+  focus=[(fx+1)/2,9.33,(fz+5)/2];dist=14+gap()*.46;f=.45*Math.max(1,1.45/a)
+ }}
+ if(!inVault&&launch){focus=[0,1.72+launch*launch*1.32,0];el=.18;az=.31*launch;dist=12.5}
+ let back=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)],right=[Math.cos(az),0,-Math.sin(az)],up=cross(back,right),eye=add(focus,mul(back,dist));
+ gl.viewport(0,0,w,h);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ for(let [n,v] of Object.entries({eye,back,right,up,actor:stage===1?[px,height,pz]:[fx,10,fz]}))gl.uniform3fv(loc(n),v);
+ gl.uniform1i(loc('stage'),inVault?0:stage);gl.uniform1f(loc('tm'),clock);gl.uniform2f(loc('proj'),1/(a*f),1/f);gl.disable(gl.BLEND);
+ for(let p of parts){
+ let off=zero,piv=zero,angle=0,tilt=0,col=p.col,em=p.em;
+ if(!inVault&&stage===1){
+  if(launch&&p.id===13){if(p.ind!==5&&launch>.2)continue;off=[0,launch*launch*2,0];angle=launch*.6}
+  if(p.id===26){if(launch)continue;
+   if(dist<1.05)continue;
+   let limb=({16:-1,18:1,20:1,22:-1})[p.ind]||0;
+   tilt=limb*.55*Math.sin(phase)*stride;
+   let py=(p.ind===16||p.ind===20)?1.112:.689;
+   piv=[player[0],py,player[2]];angle=heading;off=[px-player[0],height+.033*Math.abs(Math.sin(phase))*stride,pz-player[2]]
+  }
+  if([81,83,85].includes(p.id)){piv=[7.8,5.41,-6];angle=clock*(p.id===83?-.32:.21);tilt=clock*.23}
+  if(p.id===87){piv=[-12,1.27,-18];angle=clock*.021}
+ }
+ if(!inVault&&stage===2){
+  let bob=.071*Math.sin(clock*2.5);
+  if(p.id===43){piv=[0,10.75,5.5];off=[fx,bob+Math.max(0,drop-.6)*3,fz-5.5];angle=clock*.15}
+  if(p.id===45){
+   if(p.mat==='sand2')off=[fx,-1.792*drop*drop,fz-5.5];
+   else if(p.mat==='~cyan'){if(drop>.02)continue;off=[fx,bob,fz-5.5]}
+   else{off=[1,0,-.5];if(gap()<.67)em=[.15,1,.31]}
+  }
+ }
+ gl.uniform3fv(loc('pivot'),piv);gl.uniform3fv(loc('offset'),off);gl.uniform2f(loc('angle'),angle,tilt);
+ if(col[3]<1){gl.enable(gl.BLEND);gl.depthMask(false)}
+ gl.uniform4fv(loc('base'),col);gl.uniform3fv(loc('em'),em);gl.bindVertexArray(p.va);gl.drawElements(gl.TRIANGLES,p.len,p.type,0)
+ }
+}
+function loop(ms){
+ let dt=Math.min(.05,(ms-time0)/1000);time0=ms;
+ let input=controller();
+ if(!loading&&start&&!paused){
+  clock+=dt;simulate(dt,input);if(loading){requestAnimationFrame(loop);return}if(!inVault||requestDraw){render();info();requestDraw=false}
+ }
+ requestAnimationFrame(loop)
+}
+window.onkeydown=e=>{
+ if(paused && (e.key==='Enter'||e.key===' '))return;
+ if(e.target.tagName==='SELECT'&&['ArrowUp','ArrowDown','Enter',' '].includes(e.key))return;
+ wake();let k=e.key.toLowerCase();if(k===' '||k.startsWith('arrow')||k==='enter')e.preventDefault();if(e.repeat)return;
+ keys.add(k);
+ if(k==='escape')back();else if(k==='h'||k==='p')pause(!paused);else if(!paused&&!loading){
+ if(k==='c')toggleLab();if(k==='m')beginStory();if(k==='e'||k==='enter'||k===' ')action();if(k==='q')cycle(-1);if(k==='v')changeVault();if(k==='r')home()
+ }};
+window.onkeyup=e=>keys.delete(e.key.toLowerCase());window.onblur=()=>{keys.clear();touch.fill(0)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+window.onpointerdown=wake;window.onresize=()=>requestDraw=true;
+$('act').onclick=action;$('help').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);$('home').onclick=home;$('restart').onclick=restart;
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();pause(false)}catch{$('full').textContent='Fullscreen unavailable'}};
+$('vault').onclick=changeVault;$('prev').onclick=()=>cycle(-1);$('next').onclick=()=>cycle(1);pick.onchange=()=>{modeIndex=+pick.value;load(modeIndex);pick.blur()};
+const stick=$('stick');function move(e){let b=stick.getBoundingClientRect(),x=e.clientX-b.x-b.width/2,y=e.clientY-b.y-b.height/2,m=Math.max(30,Math.hypot(x,y));touch[0]=x/m;touch[1]=y/m;$('nub').style.transform='translate('+30*x/m+'px,'+30*y/m+'px)'}
+stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);move(e)};stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))move(e)};stick.onlostpointercapture=()=>{touch.fill(0);$('nub').style.transform='none'};
+let points=new Map();
+cv.onpointerdown=e=>{points.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId)};
+cv.onlostpointercapture=e=>points.delete(e.pointerId);
+cv.onpointermove=e=>{
+ if(!points.has(e.pointerId)||loading||paused)return;let [x,y]=points.get(e.pointerId),u=e.clientX-x,v=e.clientY-y;
+ if(inVault&&points.size===2){let [tx,ty]=[...points.entries()].find(([id])=>id!==e.pointerId)[1];zoom(Math.hypot(tx-x,ty-y)/Math.max(1,Math.hypot(tx-e.clientX,ty-e.clientY)))}
+ else if(lab){zoom(Math.exp(v*.006))}else if(inVault){az-=u*.009;el=clamp(el+v*.009,-1.48,1.48);requestDraw=true}
+ else{yaw-=u*.007;pitch+=v*.005}
+ points.set(e.pointerId,[e.clientX,e.clientY])
+};
+cv.onwheel=e=>zoom(Math.exp(e.deltaY*.001));let cleared=false,lab=false,preset=1,scaleZoom=1,items=[],pair=['UFO-Grey','grey'],carrying=false,ax=0,azm=64,antYaw=Math.PI,guideZ=48,walk=0,skyTime=0;
+const sets=[
+ ['01 · At the grain',['black-ant','red-ant','maize']],
+ ['02 · The three Greys',['grey','UFO-Grey','First-Lift-Pilot']],
+ ['03 · Hangar crew',['First-Lift-Pilot','UFO-Nordic','UFO-Mantid','lamassu']],
+ ['04 · Two hulls',['First-Lift-Pilot','Scout-Flight','saucer']],
+ ['05 · Feathered flight',['First-Lift-Pilot','Scout-Flight','quetzalcoatl']],
+ ['06 · Great serpents',['quetzalcoatl','earth','sea']],
+ ['07 · Above the ridge',['UFO-Pyramid','archive','summit']],
+ ['08 · One being, two forms',['black-ant','quetzalcoatl']],
+ ['09 · Vishnu and Varaha',['02-vishnu','varaha']],
+ ['Custom pair',pair]
+];
+const fileOf=id=>id+'.glb',M=id=>meta[fileOf(id)],side=id=>['quetzalcoatl','earth','sea','uktena','long','black-ant','red-ant','summit','archive'].includes(id),axis=id=>side(id)?2:0;
+sets.forEach(([s],i)=>$('sets').add(new Option(s,i)));
+for(let [k,sel] of ['left','right'].entries()){
+ let el=$(sel);
+ for(let n of names)el.add(new Option(pack(n)+' · '+meta[n].label,n.slice(0,-4)));
+ el.value=pair[k];el.onchange=()=>{pair[k]=el.value;el.blur();compare()}
+}
+$('sets').onchange=()=>{preset=+$('sets').value;$('sets').blur();compare()};
+$('pair').onclick=()=>{preset=sets.length-1;compare()};$('less').onclick=()=>cycle(-1);$('more').onclick=()=>cycle(1);$('fit').onclick=home;
+$('scale').onclick=toggleLab;$('skip').onclick=()=>{pause(false);beginStory()};
+function layout(){
+ document.body.className=lab?'vault lab'+(preset===sets.length-1?' pairing':''):inVault?'vault':stage===4?'cave':stage>=3?'sky':stage===2?'flight':'';
+ for(let n of ['legend','bench','metric'])$(n).hidden=!lab;
+ $('custom').hidden=!lab||preset!==sets.length-1;
+ $('vaultbar').hidden=!inVault||lab;$('home').hidden=lab;$('act').hidden=inVault;
+ show('scale',lab?'Return':'Scale');show('vault',inVault&&!lab?'△ Mission':'△ Models');
+}
+async function multi(ids){
+ let t=++ticket;loading=true;$('fade').hidden=false;show('fade','Opening '+(lab?'scale deck':'Maize Mountain')+'…');
+ let buffers=await Promise.all(ids.map(id=>getModel(fileOf(id))));
+ if(t!==ticket)return;
+ clearGPU();items=ids.slice();buffers.forEach((b,k)=>read(b,k));start=[zero,1,0,0,1,false];layout();requestDraw=true;loading=false;$('fade').hidden=true;info()
+}
+function resumeWorld(){
+ layout();if(stage<3)load(stage===1?2:5);else if(stage===4)multi(['Maize-Passage','black-ant','red-ant','maize']);else multi(['quetzalcoatl','Scout-Flight'])
+}
+function toggleLab(){
+ if(loading||paused||launch)return;
+ lab=!lab;inVault=lab;
+ if(lab)compare();else resumeWorld()
+}
+function compare(){
+ scaleZoom=1;$('sets').value=preset;
+ let ids=sets[preset][1];$('legend').replaceChildren();
+ ids.forEach((id,i)=>{
+ let n=fileOf(id),d=document.createElement('div'),k=document.createElement('small'),m=document.createElement('em');
+ k.textContent=String.fromCharCode(65+i)+' / '+pack(n);m.textContent=dims(n);
+ d.append(k,document.createTextNode(M(id).label),document.createElement('br'),m);$('legend').append(d)
+ });
+ multi(ids)
+}
+function labInfo(){
+ show('tag','SCALE DECK   /   W × H × D   ·   L1 / R1');
+ show('title',sets[preset][0].split(' · ').pop());
+ let sizes=items.map(id=>Math.max(...M(id).d)),ratio=Math.max(...sizes)/Math.min(...sizes);
+ show('stats',+ratio.toFixed(2)+'× LONGEST SPAN   ·   '+(preset===7?'RING MARKS ANT':items.some(side)?'SIDE VIEW FOR LONG FORMS':'SHARED BASELINE'))
+}
+function camera(w,h,eye,target,f,ortho,mode,act=zero){
+ let dir=add(eye,mul(target,-1)),back=mul(dir,1/Math.hypot(...dir)),r=cross([0,1,0],back),right=mul(r,1/Math.hypot(...r)),up=cross(back,right);
+ gl.viewport(0,0,w,h);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ for(let [n,v] of Object.entries({eye,back,right,up,actor:act}))gl.uniform3fv(loc(n),v);
+ gl.uniform1i(loc('stage'),mode);gl.uniform1f(loc('ortho'),ortho);gl.uniform1f(loc('near2'),mode===4?.00025:.02);gl.uniform2f(loc('proj'),h/w/f,1/f);gl.uniform1f(loc('tm'),clock)
+}
+function drawSet(poses){
+ for(let p of parts){
+  let [x,y,z,ang=0,tilt=0]=poses[p.slot],id=items[p.slot],{d,low}=M(id);
+  let pivot=[low[0]+d[0]/2,low[1],low[2]+d[2]/2];
+  if(id==='Maize-Passage')pivot=zero;
+  if(!lab&&stage===4&&(p.slot===1||p.slot===2)&&p.ind>=1&&p.ind<=6){
+   y+=.00031*Math.max(0,Math.sin((p.slot===1?walk:clock*14)+Math.PI*(p.ind%2)))
+  }
+  gl.uniform3fv(loc('pivot'),pivot);gl.uniform3fv(loc('offset'),add([x,y,z],mul(pivot,-1)));gl.uniform2f(loc('angle'),ang,tilt);
+  if(p.col[3]<1){gl.enable(gl.BLEND);gl.depthMask(false)}
+  gl.uniform4fv(loc('base'),p.col);gl.uniform3fv(loc('em'),p.em);gl.bindVertexArray(p.va);gl.drawElements(gl.TRIANGLES,p.len,p.type,0)
+ }
+}
+function renderLab(w,h){
+ let el=$('metric'),ctx=el.getContext('2d'),r=w/cv.clientWidth;el.width=w;el.height=h;
+ let widths=items.map(id=>M(id).d[axis(id)]),high=Math.max(...items.map(id=>M(id).d[1])),top=($('goal').getBoundingClientRect().bottom+12)*r,base=($('legend').getBoundingClientRect().top-24)*r;
+ let gap=w*.045,total=widths.reduce((a,b)=>a+b),px=Math.min((w*.82-gap*(items.length-1))/total,Math.max(35,base-top)/high)*scaleZoom;
+ let x=(w-total*px-gap*(items.length-1))/2,poses=[],half=h/(2*px),mid=(base-h/2)/px;
+ let deep=Math.max(...items.map(id=>Math.max(...M(id).d)));
+ camera(w,h,[0,mid,deep*2],[0,mid,0],1,half,0);
+ ctx.font='bold '+Math.round(11*r)+'px monospace';ctx.textAlign='center';
+ let rough=48*r/px,u=10**Math.floor(Math.log10(rough)),step=[1,2,5,10].find(t=>t*u>=rough)*u;
+ ctx.lineWidth=r;ctx.strokeStyle='#b3f7ff26';
+ for(let y=0;base-y*px>=top-4;y+=step){
+  let yy=base-y*px;ctx.beginPath();ctx.moveTo(49*r,yy);ctx.lineTo(w*.97,yy);ctx.stroke();ctx.fillStyle='#a7d3da';if(y>0)ctx.fillText(units(y),27*r,yy+3*r)
+ }
+ ctx.fillStyle='#77e8e8';ctx.fillRect(.04*w,base,w*.92,r);
+ items.forEach((id,k)=>{
+  let span=widths[k]*px,c=x+span/2;poses.push([(c-w/2)/px,0,0,side(id)?Math.PI/2:0]);
+  ctx.fillStyle='#ffce82';ctx.fillText(String.fromCharCode(65+k),c,base+15*r);
+  if(span<2||M(id).d[1]*px<2){ctx.beginPath();ctx.strokeStyle='#ffc55f';ctx.arc(c,base-3*r,5*r,0,7);ctx.stroke()}
+  x+=span+gap
+ });
+ drawSet(poses)
+}
+function beginStory(){
+ if(loading||launch||paused)return;
+ if(stage===2&&done)cleared=true;lab=inVault=false;stage=3;carrying=false;ax=0;azm=64;guideZ=48;walk=skyTime=until=0;antYaw=Math.PI;resumeWorld()
+}
+const track=z=>9*Math.sin(Math.PI*z/64);
+function interact(){
+ if(stage===5){restart();return}
+ if(stage===3){stage=4;until=0;sound(175,.5);resumeWorld();return}
+ if(!carrying&&Math.hypot(ax,azm)<6.5){carrying=true;until=0;sound(660,.3);return}
+ if(carrying&&Math.hypot(ax,azm-64)<6.5){stage=5;skyTime=0;sound(440,.48);resumeWorld();return}
+ note(carrying?'Reach the cyan ring to shift back':'Follow the gold trail into the amber ring');sound(148)
+}
+function advance(dt,x,z,r2){
+ skyTime+=dt;if(stage!==4)return;
+ let speed=(r2>.2||key('shift')?32:19)*dt;
+ let next=clamp(azm+z*speed,-4,68),tx=ax+x*speed;
+ if(Math.abs(tx-track(next))<=7.3)azm=next;
+ ax=clamp(tx,track(azm)-7.3,track(azm)+7.3);
+ if(x||z){let a=Math.atan2(x,z)-antYaw;antYaw+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*15);walk+=speed*1.5}
+ let goal=carrying?Math.min(72,azm+15):Math.max(-9,azm-15);
+ guideZ+=clamp(goal-guideZ,-dt*24,dt*24)
+}
+function storyInfo(){
+ let reach=Math.hypot(ax,azm-(carrying?64:0)),ready=reach<6.5;
+ show('tag',stage===5?'04   /   SIGNAL RETURNED':'03   /   MAIZE MOUNTAIN');
+ show('title',stage===5?'Maize recovered':stage===3?'Become the black ant':ready?carrying?'Return to flight':'Pick up the kernel':carrying?'Carry maize home':'Follow the red ant');
+ show('stats',stage===4?'8 MM ANT   /   '+reach.toFixed(1)+' MM '+(carrying?'↓':'↑'):stage===5?(cleared?'2 / 2   ·   FIRST LIFT':'MAIZE MOUNTAIN   ·   COMPLETE'):'18 M → 8 MM   /   2,250×');
+ show('hint',until>clock?tip:stage===4?carrying?'Back down the gold trail to the cyan ring':'Left stick or WASD · Follow the gold trail uphill':stage===5?(cleared?'The kernel is home. Both missions complete.':'The kernel is home. Play First Lift from the hangar.'):'The mountain passage is too narrow for flight.');
+ show('act',stage===3?'✕  Shift form':stage===5?'✕  Hangar':carrying?'✕  Shift back':'✕  Collect')
+}
+function renderStory(w,h){
+ if(stage!==4){
+ let f=.34*Math.max(1,1.76*h/w);stars(w,h);
+ camera(w,h,[23,8,10],[0,4.25,0],f,0,3);
+ drawSet([[0,1+.26*Math.sin(clock*1.8),0,.12*Math.sin(skyTime*.52),.06*Math.sin(clock)],[-8,7,6,clock*.24]])
+ }else{
+ let x=ax*.001,z=azm*.001,look=clamp((carrying?1:-1)*.006,-z,.064-z);
+ camera(w,h,[x*.62,.031,z+.023],[x*.62,0,z+look],.57*Math.max(1,.68*h/w),0,4,[x,0,z]);
+ drawSet([[0,0,0],[x,.00005,z,antYaw],[(track(guideZ)+4)*.001,0,guideZ*.001,carrying?0:Math.PI],carrying?[x,.00245,z,antYaw,.18]:[0,.0001,0,clock*.6]])
+ }
+}
+
+function stars(w,h){
+ let s=$('stars');if(s.width===w&&s.height===h)return;s.width=w;s.height=h;
+ let g=s.getContext('2d');for(let i=0;i<w*h/2600;i++){
+  let x=Math.random()*w,y=Math.random()*h*.69,t=Math.random()**4*1.5+.45;
+  g.fillStyle='rgba(184,229,255,'+((1-y/h)*.75)+')';g.fillRect(x,y,t,t)
+ }
+}
+
+init();
+const play = new URLSearchParams(location.search).get('play');
+if (play === 'maize') { loading = false; beginStory(); }
+else if (play === 'models') { inVault = true; load(0); }
+else if (play === 'scale') { loading = false; toggleLab(); }
+else load(2);
+requestAnimationFrame(loop);
+
+</script>
+<script>(() => {
+  const button = document.getElementById('update');
+  const label = document.getElementById('version');
+  if (!button || !label) return;
+  const localBuild = Number('03');
+  let available = false, timeout;
+  button.onclick = () => {
+    if (parent === window || available) {
+      window.open(new URL('../../?fresh=' + Date.now(), location), '_blank', 'noopener');
+      return;
+    }
+    label.textContent = 'Checking…';
+    parent.postMessage({visitor:'check'}, '*');
+    clearTimeout(timeout);
+    timeout = setTimeout(() => {label.textContent = 'Check unavailable. Try again.'}, 6500);
+  };
+  addEventListener('message', event => {
+    if (event.source !== parent || event.data?.visitor !== 'result') return;
+    clearTimeout(timeout);
+    const n = event.data.version;
+    if (!Number.isSafeInteger(n)) label.textContent = 'Offline · Build ' + localBuild;
+    else if (n > localBuild) {
+      available = true;
+      label.textContent = 'Build ' + localBuild + ' is running';
+      button.textContent = 'Open build ' + n;
+    } else label.textContent = 'Build ' + localBuild + ' is current';
+  });
+})();
+</script>
+</html>
