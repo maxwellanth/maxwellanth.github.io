@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#040d18">
+<title>VISITOR · Earth Flight</title>
+<link rel="stylesheet" href="maplibre-gl.css">
+<style>*{box-sizing:border-box}body{--a:#83f8de;--gold:#ffce81;--line:#adcee43d;--bg:#071624;--muted:#c1d2de;margin:0;background:#030913;color:#f5faff;font:16px system-ui,sans-serif;overflow:hidden;color-scheme:dark;user-select:none}
+[hidden]{display:none!important}button,a,textarea{color:inherit;font:inherit}button,a{cursor:pointer;touch-action:manipulation}button,.row a{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 15px;border:1px solid var(--line);border-radius:10px;background:#081522df;font-size:14px;font-weight:600;text-decoration:none;min-height:42px}button:hover,.row a:hover{border-color:var(--a);background:#15303f}
+button:focus-visible,.chosen{outline:2px solid var(--a);outline-offset:3px}button:active{transform:scale(.97)}
+#space,#map,.shade,#panel,#google{position:fixed;inset:0}#space{background:radial-gradient(ellipse at 69% 53%,#163654 0%,#071221 48%,#020610 80%)}#space:before{content:'';position:absolute;top:0;left:0;width:1.5px;height:1.5px;border-radius:100%;box-shadow:var(--stars)}
+.shade{pointer-events:none;background:linear-gradient(90deg,#030914eb,transparent 49%),linear-gradient(#020913c9,transparent 20%,transparent 65%,#020914ed)}body[data-mode=site] .shade{background:linear-gradient(#020a16b3,transparent 18%,transparent 60%,#020914dc 97%),radial-gradient(ellipse 66% 65% at 5% 88%,#03101bf0,transparent)}
+header,footer,main,nav,#hull,#navzoom,#transport,#marker{position:fixed}
+header,footer,.row,.brand,.actions,.release{display:flex;align-items:center;gap:10px}
+header{top:max(20px,env(safe-area-inset-top));left:3vw;right:3vw}
+.brand{margin-right:auto;letter-spacing:.23em;font-weight:750;font-size:20px;text-shadow:0 1px 9px #000}
+.brand svg{width:42px;stroke:var(--a);fill:none;stroke-width:2.4}.brand circle{fill:var(--gold);stroke:none}
+small,.kicker,#position,#stage,#speed,.padhelp,#degrees{font:600 13px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--a)}
+.brand small{display:block;font-size:11px;letter-spacing:.23em;margin-top:3px}#pad{font-size:13px;text-shadow:0 1px 4px black;margin-right:7px;color:#d5ebf6}#pad.ready{color:var(--a)}
+#mic{color:var(--a)}#count{color:var(--gold)}main{left:4.8vw;top:48%;transform:translateY(-50%);width:min(38vw,510px);pointer-events:none;text-shadow:0 2px 16px #0009}
+main button{pointer-events:auto}
+.kicker{display:flex;align-items:center;gap:15px;color:var(--gold);letter-spacing:.16em}
+#num{color:var(--a);padding:6px 10px;border:1px solid #82f2d676;border-radius:6px;background:#032126bf}
+h1{font-size:clamp(3.2rem,6.4vw,7rem);font-weight:580;line-height:.99;letter-spacing:-.055em;margin:18px 0 17px;text-wrap:balance}
+#position{font-weight:400;color:#bed1de;letter-spacing:.06em}
+#story{max-width:390px;line-height:1.55;color:#e0ebef;font-size:clamp(16px,1.3vw,20px);margin:24px 0}
+.actions{flex-wrap:wrap;gap:8px}.actions button{min-height:46px}.primary,.primary:hover{color:#061a1c;background:var(--a);border-color:var(--a);font-weight:750}.primary:hover{background:#c0ffed}i{display:inline-grid;place-items:center;font:600 15px system-ui;font-style:normal;color:var(--a);line-height:1}#feedback i{color:#ffb8d3;font-size:20px}#go i{color:#021920;font-size:18px}#mic i{border:1px solid currentColor;border-radius:20px;padding:4px;font:600 12px monospace}
+#marker{pointer-events:none;display:grid;place-items:center;width:32px;height:32px;margin:-16px;border-radius:50%;border:1px solid #ffdc88;background:#ffc14528;box-shadow:0 0 0 6px #ffda6d35,0 0 25px 3px #ed821393}
+#marker span{width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid #552a00}
+#hull{width:clamp(145px,20vw,360px);top:71%;left:66%;transform:translate(-50%,-50%);pointer-events:none;transition:top 1.3s,left 1.3s,width 1.3s;filter:drop-shadow(0 9px 13px #0009)}#ship{display:block;width:100%;filter:drop-shadow(0 4px 7px #5cf5ff60)}
+body:not([data-mode=orbit]) #hull{left:55%;top:68%;width:clamp(125px,15vw,230px)}
+body:not([data-mode=orbit]) main{top:auto;transform:none;bottom:104px;left:3vw;width:min(52vw,625px)}
+body:not([data-mode=orbit]) h1{font-size:clamp(32px,3.5vw,60px);margin:9px 0 11px}body:not([data-mode=orbit]) #story{font-size:16px;max-width:42ch;margin:12px 0 16px;line-height:1.4}
+body:not([data-mode=orbit]) #position{display:none}
+nav{bottom:46px;left:3vw;right:3vw;display:flex;gap:5px}
+nav button{flex:1;border:0;border-radius:0;background:none;padding:6px 2px;min-height:36px;font-size:13px;color:#c7d8e4;position:relative;text-shadow:0 1px 5px #000}
+nav button:after{content:'';height:2px;position:absolute;bottom:0;left:0;right:0;background:#c2dbf452}nav button.sel{color:var(--gold)}nav button.sel:after{background:var(--gold)}nav button.done:after{background:var(--a)}
+footer{bottom:9px;left:3vw;right:3vw;justify-content:space-between;pointer-events:none;text-shadow:0 1px 5px #000}#credits{font-size:11px;color:#b3cadb;pointer-events:auto}#tips{font-size:13px;font-weight:550;color:#dbedf8}
+#navzoom{display:grid;right:3vw;top:42%;gap:7px}#navzoom button{font-size:19px;width:42px}body[data-mode=orbit] #navzoom,body[data-mode=fly] #navzoom{display:none}
+#transport{top:17%;left:50%;transform:translateX(-50%);padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:6px 16px;background:#041320da;border-radius:8px;min-width:245px}progress{grid-column:1/-1;width:100%;height:5px;accent-color:var(--a)}#speed{color:var(--gold)}
+#google{z-index:2;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#071321}#google .row{padding:9px 14px;justify-content:center}#viewname{margin-right:auto}#view{height:100%;position:relative}iframe{height:100%;width:100%;border:0}#degrees{text-align:center;min-width:145px}#return,#swap,#mapfeedback,#mapmic{color:var(--a)}
+#panel{z-index:4;display:grid;place-items:center;background:#000916ac;backdrop-filter:blur(9px)}section{background:linear-gradient(145deg,#112638,#061421);width:min(530px,95vw);max-height:92dvh;border:1px solid #7399af70;padding:22px 26px;border-radius:18px;overflow:auto;overscroll-behavior:contain}
+.row{justify-content:space-between}h2{font-size:30px;letter-spacing:-.035em;margin:.4em 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid button{min-width:0}#contents p{line-height:1.5;color:#d8e8ef;font-size:15px}textarea{background:#030d18;border:1px solid var(--line);width:100%;resize:vertical;border-radius:8px;padding:10px;margin:14px 0}#contents .picked{color:var(--a);background:#204449}#contents article{padding:14px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}article p{margin:6px 0}audio{width:100%;height:38px;margin:8px 0}.release{margin:16px 0;justify-content:space-between}#version{font-size:14px;color:var(--muted)}.padhelp{letter-spacing:0;text-transform:none;margin:18px 0 0}dl{display:grid;grid-template-columns:40% auto;gap:8px;font-size:14px}dt{color:var(--a)}dd{margin:0}
+#toast,#record{position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:7;background:#0b1f30;padding:12px 18px;border:1px solid #70ecd4;border-radius:12px;text-align:center;max-width:90vw;font-size:14px}
+#record{background:#640f22;border-color:#ff7b89;cursor:pointer}#toast{top:24%;pointer-events:none}
+@media(max-width:1050px){#pad{display:none}#tips{font-size:12px}#credits{font-size:10px;max-width:36%}nav button{font-size:12px}header{gap:6px}button{padding:9px 11px}#hull{top:68%}body:not([data-mode=orbit]) #hull{left:68%}main{width:43vw}}
+@media(max-width:740px),(max-height:510px){
+ header{top:10px;gap:5px}.brand{font-size:14px;letter-spacing:.15em}.brand svg,.brand small{display:none}button,.row a{font-size:13px;padding:7px 10px;min-height:37px}#sound{display:none}#mic i{display:none}
+ main,body:not([data-mode=orbit]) main{left:4vw;top:auto;bottom:81px;transform:none;width:92vw}
+ h1,body:not([data-mode=orbit]) h1{font-size:clamp(30px,8vw,44px);margin:9px 0}#position{display:none}
+ #story,body:not([data-mode=orbit]) #story{font-size:14px;line-height:1.4;margin:8px 0 12px;max-width:400px}
+ .actions{gap:5px}.actions button{font-size:13px;padding:7px 9px;min-height:38px}
+ nav{bottom:33px}nav button{min-height:29px}footer{bottom:4px}#credits{font-size:10px;max-width:none;color:#d9e2e9}#tips{display:none}
+ #hull,body:not([data-mode=orbit]) #hull{top:48%;width:135px;left:50%}
+ .shade,body[data-mode=site] .shade{background:linear-gradient(#020a16bc,transparent 20%,transparent 44%,#010812eb 76%,#010812)}
+ #google .row{gap:5px;flex-wrap:wrap;padding:6px}#viewname{order:-1;width:100%;text-align:center}#degrees{font-size:11px;min-width:70px}
+ #navzoom{top:20%}#navzoom button{min-height:35px;width:35px}
+ .kicker,small{font-size:12px}section{padding:16px}#transport{top:10%}
+}
+@media(max-width:385px){.brand{font-size:12px}button,.row a,.actions button{font-size:12px;padding:7px}.actions{gap:4px}#mic span{font-size:12px}#credits{font-size:9px}}
+@media(max-height:540px) and (orientation:landscape){main,body:not([data-mode=orbit]) main{width:53vw;bottom:54px}#story,body:not([data-mode=orbit]) #story{font-size:13px;margin:5px 0}h1,body:not([data-mode=orbit]) h1{font-size:26px}#hull,body:not([data-mode=orbit]) #hull{left:72%;top:67%}nav{bottom:20px}#transport{left:auto;right:4%;transform:none;top:22%}.shade,body[data-mode=site] .shade{background:linear-gradient(90deg,#030914ea,transparent 64%),linear-gradient(transparent 76%,#010914)}}
+
+#enable{position:fixed;top:12%;left:50%;transform:translateX(-50%);z-index:6;color:var(--a);border-color:var(--a)}
+#view iframe{position:absolute;inset:0}
+.padhelp{position:sticky;bottom:-2px;background:#091927;padding:10px 0;line-height:1.45}
+#toast{top:auto;bottom:13%;z-index:8}
+@media(max-width:740px),(max-height:510px){
+ .actions{gap:4px}.actions button{padding:6px 7px;font-size:12px;gap:4px}
+ #credits{font-size:9px}#mapmenu{display:none}#degrees{letter-spacing:0;font-size:10px}
+ #toast{bottom:11%;width:max-content}
+}
+@media(min-width:741px) and (max-width:1020px){#viewname{font-size:14px}#google .row{gap:6px;padding:6px}#google button{font-size:13px;padding:7px 9px}}
+</style>
+</head>
+<body data-mode="orbit">
+<div id="space"></div><div id="map"></div><div class="shade"></div>
+<div id="marker"><span></span></div>
+<div id="hull"><canvas id="ship" width="520" height="276"></canvas></div>
+<header>
+ <div class="brand"><svg viewBox="0 0 50 44" aria-hidden="true"><path d="M2 10l23 31 23-31-23 13zM10 5l15 10L40 5M14 24l11 5 11-5"/><circle cx="25" cy="5" r="3"/></svg><div>VISITOR<small>Earth Flight</small></div></div>
+ <div id="pad">Press ✕ to connect</div>
+ <button id="mic" title="Record a voice note (V)"><i>L3</i> <span>Voice note</span></button>
+ <button id="sound" aria-label="Toggle sound" title="Toggle sound">Sound on</button>
+ <button id="log">Log <span id="count">0</span></button>
+ <button id="menu" title="Flight controls and itinerary" aria-label="Flight menu">Options</button>
+</header>
+<main>
+ <div class="kicker"><span id="num"></span><span id="country"></span></div>
+ <h1 id="place"></h1>
+ <div id="position"></div>
+ <p id="story"></p>
+ <div class="actions">
+  <button id="go" class="primary"><i>✕</i><span></span></button>
+  <button id="ground"><i>△</i><span>Street View</span></button>
+  <button id="feedback"><i>□</i>Feedback</button>
+ </div>
+</main>
+<div id="transport"><b id="stage"></b><span id="speed"></span><progress max="1" value="0"></progress></div>
+<nav id="itinerary" aria-label="Destinations"></nav>
+<div id="navzoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="recenter" aria-label="Recenter">◎</button></div>
+<footer><span id="tips"></span><span id="credits">Imagery © Esri, Vantor, Earthstar Geographics and the GIS User Community · <a href="maplibre-license.txt" target="_blank" rel="noopener">MapLibre</a></span></footer>
+<div id="google" hidden>
+ <div class="row"><button id="return">○ Flight</button><strong id="viewname"></strong><button id="swap">△ Satellite</button><button id="mapmenu">Options</button><button id="mapmic">L3 Voice</button><button id="mapfeedback">□ Feedback</button></div>
+ <div id="view"></div>
+ <div class="row" id="look"><button id="ccw">L1 · Left</button><span id="degrees"></span><button id="cw">R1 · Right</button><a id="outside" target="_blank" rel="noopener">Google Maps</a><button id="onward" class="primary">✕ Next stop</button></div>
+</div>
+<div id="panel" hidden><section role="dialog" aria-modal="true" aria-labelledby="dialogtitle">
+ <div class="row"><small id="panelcode"></small><button id="close" aria-label="Close">○ Back</button></div>
+ <h2 id="dialogtitle"></h2>
+ <div id="contents"></div>
+ <div class="release" hidden><span id="version">Build 05</span><button id="update">Check for updates</button></div>
+ <p class="padhelp">D-pad Select · R Scroll · ✕ Confirm · ○ Back</p>
+</section></div>
+<button hidden id="enable">Tap to hear the guide</button>
+<div id="toast" role="status" hidden></div>
+<div id="record" hidden role="status"></div><script src="fflate.js"></script>
+<script src="maplibre-gl.js"></script>
+<script>// Render the same flight hull used at Giza in First Lift.
+async function scout(){
+ const cv=document.querySelector('#ship'), gl=cv.getContext('webgl2',{alpha:true,antialias:true});
+ if(!gl || !window.DecompressionStream)return;
+ const models={'Scout-Flight.glb':{"sha":"65665f75d454ae20c6b066081df0191c15e68242eba81a5c1362af18b8a239c7","bytes":218836}},zero=[0,0,0];
+ let center;
+// The immutable URL and the decoded model must both match this release.
+async function getModel(name) {
+  const entry = models[name];
+  const file = '../../assets/' + entry.sha + '.bin';
+  let problem;
+  for (const [attempt, url] of [new URL(file, location.href), new URL('assets/' + entry.sha + '.bin', 'https://maxwellanth.github.io/visitor/')].entries()) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 18000);
+    try {
+      const response = await fetch(url, {
+        signal: controller.signal, credentials: 'omit', cache: attempt ? 'reload' : 'default'
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const packed = await response.arrayBuffer();
+      const bytes = new Uint8Array(packed);
+      const buffer = bytes[0] === 31 && bytes[1] === 139
+        ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+        : packed;
+      if (new DataView(buffer).getUint32(0, true) !== 0x46546c67 || buffer.byteLength !== entry.bytes)
+        throw new Error('Invalid model data');
+      if (globalThis.crypto?.subtle) {
+        const hash = await crypto.subtle.digest('SHA-256', buffer);
+        const hex = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,'0')).join('');
+        if (hex !== entry.sha) throw new Error('Invalid model checksum');
+      }
+      return buffer;
+    } catch (err) { problem = err; }
+    finally { clearTimeout(timer); }
+  }
+  console.error(name, problem);
+  const status = document.getElementById('fade') || document.getElementById('msg');
+  if (status) {
+    status.hidden = false;
+    const retry = document.createElement('button'), lite = document.createElement('a');
+    retry.textContent='Reload'; retry.onclick=()=>location.reload();
+    lite.textContent='Lightweight game'; lite.target='_top'; lite.href='../../?play=lite';
+    status.replaceChildren('Could not download ' + name + '. Check your connection.', retry, lite);
+  }
+  return new Promise(() => {}); // Let a later selection supersede this request.
+}
+
+let at=2,ticket=0,parts=[],start,dist,az,el,focus,prog,tri,assetURL;
+const add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,s)=>a.map(x=>x*s),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function rot(q,v){let t=mul(cross(q,v),2);return add(v,add(mul(t,q[3]),cross(q,t)))}
+function init(){
+prog=gl.createProgram();
+function shader(type,source){let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
+shader(gl.VERTEX_SHADER,`#version 300 es
+layout(location=0) in vec3 pt;
+layout(location=1) in vec3 norm;
+uniform vec3 eye,right,up,back;
+uniform vec2 proj;
+uniform vec3 pivot,offset;
+uniform vec2 angle;
+layout(location=2) in vec4 tint;
+out vec3 N,W,C;
+uniform float ortho,near2;
+
+vec3 turn(vec3 q){
+float a=angle.y;float b=angle.x;
+q.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*q.yz;
+q.xz=mat2(cos(b),-sin(b),sin(b),cos(b))*q.xz;
+return q;
+}
+void main(){W=turn(pt-pivot)+pivot+offset;vec3 v=W-eye;float d=-dot(v,back);gl_Position=vec4(dot(v,right)*proj.x,dot(v,up)*proj.y,1.00005*d-near2,d);
+if(ortho>0.)gl_Position=vec4(dot(v,right)*proj.x/ortho,dot(v,up)*proj.y/ortho,clamp((d/ortho-6.)*.025,-.99,.99),1.);
+N=turn(norm);C=tint.rgb;}`);
+shader(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+in vec3 N,W,C;
+uniform vec3 actor;
+uniform int stage;
+uniform float tm;
+uniform vec3 eye;
+uniform vec4 base;
+uniform vec3 em;
+out vec4 color;
+void main(){vec3 n=normalize(N);vec3 l=vec3(.38)+vec3(1.04,.96,.84)*max(dot(n,normalize(vec3(-.7,1.,.7))),0.)+vec3(.27,.47,.67)*max(dot(n,normalize(vec3(.66,.45,-.8))),0.);vec3 c=base.rgb*l*C+em;
+c+=vec3(.12,.26,.38)*pow(1.-abs(dot(n,normalize(eye-W))),3.);
+color=vec4(pow(max(vec3(0.),c),vec3(.4545)),base.a);}`);
+gl.vertexAttrib4f(2,1,1,1,1);gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+}
+const cache={},loc=n=>cache[n]??(cache[n]=gl.getUniformLocation(prog,n));
+function clearGPU(){
+for(let p of parts){gl.deleteVertexArray(p.va);p.buffers.forEach(b=>gl.deleteBuffer(b))}parts=[];tri=0;}
+function read(buf,slot=-1){
+if(slot<0)clearGPU();
+let size=new DataView(buf).getUint32(12,true),doc=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,size))),cam,lo=[Infinity,Infinity,Infinity],hi=mul(lo,-1);
+function arr(k){let a=doc.accessors[k],b=doc.bufferViews[a.bufferView],T=({5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array})[a.componentType];return new T(buf,28+size+(a.byteOffset||0)+(b.byteOffset||0),a.count*(a.type=='VEC3'?3:a.type=='VEC4'?4:1))}
+function visit(ind,parent,id=ind){
+let n=doc.nodes[ind];n.scale??=[1,1,1];n.rotation??=[0,0,0,1];n.translation??=zero;
+
+let tr=(v,normal=false)=>{let a=rot(n.rotation,v.map((x,i)=>normal?x/n.scale[i]:x*n.scale[i]));return parent(normal?a:add(a,n.translation),normal)};
+if(n.camera!=null)cam=n;
+if(n.mesh!=null)for(let pr of doc.meshes[n.mesh].primitives){
+let p=arr(pr.attributes.POSITION).slice(),m=arr(pr.attributes.NORMAL).slice(),idx=arr(pr.indices),mat=doc.materials[pr.material],va=gl.createVertexArray(),buffers=[];
+for(let i=0;i<p.length;i+=3){let v=tr([p[i],p[i+1],p[i+2]]);p.set(v,i);m.set(tr([m[i],m[i+1],m[i+2]],true),i);for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],v[j]);hi[j]=Math.max(hi[j],v[j])}}
+gl.bindVertexArray(va);[p,m,idx].forEach((v,i)=>{let b=gl.createBuffer(),t=i==2?gl.ELEMENT_ARRAY_BUFFER:gl.ARRAY_BUFFER;buffers.push(b);gl.bindBuffer(t,b);gl.bufferData(t,v,gl.STATIC_DRAW);if(i<2){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0)}});
+if(pr.attributes.COLOR_0!=null){let b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr(pr.attributes.COLOR_0),gl.STATIC_DRAW);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,0,0)}
+let col=mat.pbrMetallicRoughness?.baseColorFactor||[1,1,1,1],em=mat.emissiveFactor||[0,0,0];parts.push({slot,id,ind,mat:mat.name,va,buffers,col,em,len:idx.length,type:doc.accessors[pr.indices].componentType});tri+=idx.length/3
+}
+for(let child of n.children||[])visit(child,tr,id)}
+for(let k of doc.scenes[doc.scene||0].nodes)visit(k,v=>v);
+parts.sort((a,b)=>b.col[3]-a.col[3]);
+if(slot>=0)return;
+center=mul(add(lo,hi),.5);}
+
+ init(); read(await getModel('Scout-Flight.glb'));
+ const w=cv.width,h=cv.height;
+ function draw(t){
+   if(document.hidden || !cv.getClientRects().length || cv.parentElement.hidden)return;
+   const a=.36+.045*Math.sin(t*.0014), back=[0,Math.sin(a),Math.cos(a)], right=[1,0,0],up=cross(back,right),eye=add(center,mul(back,12));
+   gl.viewport(0,0,w,h);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   for(let [n,v] of Object.entries({eye,back,right,up,pivot:center}))gl.uniform3fv(loc(n),v);
+   gl.uniform1f(loc('near2'),.02);gl.uniform2f(loc('proj'),h/w/.22,1/.22);gl.uniform2f(loc('angle'),t*.00017,0);gl.disable(gl.BLEND);
+   for(const p of parts){
+     if(p.col[3]<1){gl.enable(gl.BLEND);gl.depthMask(false)}
+     gl.uniform4fv(loc('base'),p.col);gl.uniform3fv(loc('em'),p.em);gl.bindVertexArray(p.va);gl.drawElements(gl.TRIANGLES,p.len,p.type,0);
+   }
+ }
+ let last=0;
+ function paint(t){if(t-last>48){last=t;draw(t)}requestAnimationFrame(paint)}
+ requestAnimationFrame(paint);
+}
+</script>
+<script>'use strict';
+const stops=[
+["Giza Plateau","Egypt",29.9766,31.1328,15.12,29.9763,31.1376,290,"Follow the three pyramids southwest. Look for the causeway running down toward the Sphinx.","Can you pick out the Sphinx from the air?"],
+["Angkor Wat","Cambodia",13.4125,103.867,15.35,13.4125,103.8642,90,"Follow the western causeway across the moat. The five towers form a square with one at its center.","Would you follow the causeway on foot?"],
+["Borobudur","Indonesia",-7.60787,110.20384,17.5,-7.60795,110.20356,85,"Look straight down at the terraces. Six square levels give way to three circular ones around the central stupa.","How close should the scout get to the top?"],
+["Rano Raraku","Rapa Nui, Chile",-27.1236,-109.2865,15.6,-27.1263,-109.2887,35,"Trace the rim of this volcanic crater. Most of the island’s moai were carved from the rock on these slopes.","Should you be able to land beside the quarry?"],
+["Machu Picchu","Peru",-13.16314,-72.54496,16.3,-13.1656,-72.5455,15,"The terraces step down the ridge above the Urubamba River. Follow the long green plaza toward Huayna Picchu.","Did the approach make the height of the ridge clear?"],
+["Teotihuacán","Mexico",19.6925,-98.8442,15.5,19.6924,-98.8465,105,"Line up the Avenue of the Dead with the Pyramid of the Moon. The larger Pyramid of the Sun stands off to the east.","Would the avenue make a good low flight path?"],
+["Chichén Itzá","Mexico",20.68297,-88.56865,17.1,20.68388,-88.56905,155,"Find the four stairways of El Castillo. On the ground, look for the carved serpent heads at the northern stair.","Would you investigate the stairway or the ball court first?"],
+["Stonehenge","England",51.17886,-1.82618,17.6,51.1791,-1.82536,245,"Look for a wide circular ditch around the stones. The avenue runs northeast toward the midsummer sunrise.","Which stop should become the next playable mission?"]
+]
+.map(([name,country,lat,lon,zoom,y,x,angle,story,question])=>({name,country,lat,lon,zoom,y,x,angle,story,question}));
+const $=s=>document.getElementById(s), clamp=(n,a,b)=>Math.min(b,Math.max(a,n)), mix=(a,b,t)=>a+(b-a)*t;
+const ease=x=>(1-Math.cos(Math.PI*clamp(x,0,1)))/2, norm=a=>(a%360+360)%360, two=n=>String(n).padStart(2,'0');
+const tiny=()=>innerWidth<741 || innerHeight<511, portrait=()=>innerWidth<innerHeight;
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('visitor-flight-'+k))??d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem('visitor-flight-'+k,JSON.stringify(v));return true}catch{return false}};
+let index=0,mode='orbit',panel='',google='',sound=read('sound',true),speed=1,trip=null,map,heading=0,mapZoom=17,seen=new Set(read('seen',[])),turn=0;
+let paused=false,toastTimer,voice=new Audio(),synth=null,drone,hum,recording=null,pending=false,level=0,blocked=false,angleTimer,panoZoom=0,tilt=0,linkedPad;
+const current=()=>stops[index];
+function toast(msg,ms=2600){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,ms)}
+function wake(){
+ if(!sound || !window.AudioContext)return;
+ if(!synth){
+   synth=new AudioContext();hum=synth.createGain();hum.gain.value=0;hum.connect(synth.destination);
+   for(const freq of [55,82.41,110.31]){let osc=synth.createOscillator();osc.frequency.value=freq;osc.connect(hum);osc.start()}
+ }
+ if(synth.state==='suspended')synth.resume().catch(()=>{});
+}
+function blip(freq=510){
+ if(!sound || !synth || pending || recording)return;
+ let v=synth.createOscillator(),g=synth.createGain(),t=synth.currentTime;
+ v.frequency.value=freq;v.frequency.exponentialRampToValueAtTime(freq*1.4,t+.16);
+ g.gain.setValueAtTime(.038,t);g.gain.exponentialRampToValueAtTime(.0001,t+.23);v.connect(g).connect(synth.destination);v.start();v.stop(t+.25)
+}
+function pulse(ms=85){
+ const motor=linkedPad?.vibrationActuator;
+ if(motor?.playEffect)try{motor.playEffect('dual-rumble',{duration:ms,weakMagnitude:.24,strongMagnitude:.10}).catch(()=>{})}catch{}
+}
+function say(...clips){
+ voice.pause();voice.onended=null;
+ if(!sound || pending || recording || !clips.length)return;
+ const next=()=>{
+  if(!clips.length)return;
+  voice.src='voice-'+clips.shift()+'.mp3';
+  voice.play().then(()=>{blocked=false;$('enable').hidden=true}).catch(e=>{
+   if(e.name==='NotAllowedError'&&sound){blocked=true;$('enable').hidden=false}
+  })
+ }
+ voice.onended=next;next()
+}
+function audioToggle(){
+ sound=!sound;store('sound',sound);if(sound){replay()}else{blocked=false;$('enable').hidden=true;say()}
+ $('sound').textContent=sound?'Sound on':'Sound off';
+}
+function sphere(a,b,t){
+ const rad=Math.PI/180,vec=([x,y])=>[Math.cos(y*rad)*Math.cos(x*rad),Math.cos(y*rad)*Math.sin(x*rad),Math.sin(y*rad)];
+ let u=vec(a),v=vec(b),d=Math.acos(clamp(u.reduce((s,e,i)=>s+e*v[i],0),-1,1));
+ if(d<.0001)return b;
+ const [x,y,z]=u.map((k,i)=>k*Math.sin((1-t)*d)+v[i]*Math.sin(t*d));
+ return [Math.atan2(y,x)/rad,Math.atan2(z,Math.hypot(x,y))/rad]
+}
+const point=s=>[s.lon,s.lat];
+function earthZoom(){return Math.log2(Math.min(innerHeight*.80,innerWidth*(portrait()?.60:.53))/146)}
+function inset(){return portrait()?{left:0,top:0,bottom:innerHeight*.34,right:0}:{left:innerWidth*.31,right:0,top:0,bottom:innerHeight*.06}}
+function homeCamera(){return {center:point(current()),zoom:earthZoom(),pitch:0,bearing:0,padding:inset()}}
+function siteCamera(){return {center:point(current()),zoom:current().zoom+clamp(Math.log2(Math.min(innerWidth/1060,innerHeight/770)),-1.65,.45),pitch:35,bearing:-14,padding:{top:0,right:0,bottom:innerHeight*(portrait()?.29:.13),left:portrait()?0:innerWidth*.225}}}
+function initMap(){
+ $('space').style.setProperty('--stars',Array.from({length:650},()=>Math.random()*100+'vw '+Math.random()*100+'vh '+Math.random()*1.4+'px rgba(190,226,255,'+(Math.random()**3*.8+.16)+')').join(','));
+ let world={version:8,projection:{type:'globe'},sky:{'atmosphere-blend':1,'sky-color':'#081628','horizon-color':'#75b9ef','fog-color':'#b7d0d9','fog-ground-blend':.6,'horizon-fog-blend':.85,'sky-horizon-blend':.28},
+ sources:{imagery:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],maxzoom:18,tileSize:256},
+ route:{type:'geojson',data:{type:'LineString',coordinates:stops.flatMap((s,i)=>Array.from({length:45},(_,j)=>sphere(point(s),point(stops[(i+1)%stops.length]),j/45))).concat([point(stops[0])])}},
+ sites:{type:'geojson',data:{type:'MultiPoint',coordinates:stops.map(point)}}},
+ layers:[{id:'earth',type:'raster',source:'imagery',paint:{'raster-fade-duration':260,'raster-saturation':.12}},
+ {id:'legs',type:'line',source:'route',maxzoom:5,paint:{'line-color':'#fff2c9','line-width':1.6,'line-opacity':.83,'line-dasharray':[2,3]}},
+ {id:'points',type:'circle',source:'sites',maxzoom:5,paint:{'circle-radius':4.5,'circle-color':'#fbdda4','circle-stroke-width':2,'circle-stroke-color':'#152738'}}]};
+ try{
+  map=new maplibregl.Map({container:'map',style:world,attributionControl:false,keyboard:false,renderWorldCopies:false,center:point(current()),zoom:earthZoom(),minZoom:-1.5,maxZoom:18,maxPitch:68,pixelRatio:Math.min(1.65,devicePixelRatio),fadeDuration:120});
+  map.jumpTo(homeCamera());
+  map.on('render',pin);
+  map.on('movestart',e=>{if(e.originalEvent&&mode==='fly'){paused=true;renderUI()}});
+  map.on('load',()=>{pin();$('map').classList.add('ready')});
+  let failed=0;map.on('error',e=>{if(++failed===6)toast('Satellite connection is slow. Triangle opens Google views.',5000)});
+  window.addEventListener('resize',()=>{map.resize(); if(mode==='orbit')map.jumpTo(homeCamera());else if(mode==='site')map.setPadding(siteCamera().padding);renderUI()});
+  scout().catch(()=>{$('hull').hidden=true});
+ }catch{map=null;$('marker').hidden=$('hull').hidden=true;toast('3D unavailable. Use Google views to explore all eight stops.',6000)}
+}
+function pin(){
+ if(!map)return;
+ const pos=map.project(point(current())), c=map.getCenter(),r=Math.PI/180,s=current();
+ const facing=Math.cos((s.lon-c.lng)*r)*Math.cos(c.lat*r)*Math.cos(s.lat*r)+Math.sin(c.lat*r)*Math.sin(s.lat*r);
+ $('marker').hidden=mode!=='orbit'||facing<.32;
+ $('marker').style.left=pos.x+'px';$('marker').style.top=pos.y+'px'
+}
+function renderUI(){
+ const s=current(),orbit=mode==='orbit',fly=mode==='fly';
+ document.body.dataset.mode=mode;
+ $('num').textContent=two(index+1)+' / 08';$('country').textContent=s.country;$('place').textContent=s.name;
+ $('position').textContent=Math.abs(s.lat).toFixed(4)+'° '+(s.lat<0?'S':'N')+'   ·   '+Math.abs(s.lon).toFixed(4)+'° '+(s.lon<0?'W':'E');
+ $('story').textContent=orbit?'Pilot the scout to eight ancient sites. Descend from orbit, look around at ground level and record your impressions.':fly?(paused?'Holding position. Press ✕ to resume.':'Follow the approach or press ✕ to arrive now.'):s.story;
+ $('go').querySelector('span').textContent=orbit?'Begin descent':fly?(paused?'Resume':'Skip flight'):index===7?'Finish tour':'Next stop';
+ $('ground').querySelector('span').textContent='Street View';
+ $('transport').hidden=!fly;
+ $('navzoom').hidden=!map;
+ $('tips').textContent=fly?'○ Pause   ·   D-pad ← → Speed   ·   L3 Voice note':orbit?'L1 / R1  Select stop     ·     L  Move     ·     R3  Center':'L Move   ·   R Look   ·   L2 / R2 Zoom   ·   R3 Center   ·   L1 / R1 Stops';
+ $('sound').textContent=sound?'Sound on':'Sound off';
+ $('itinerary').replaceChildren(...stops.map((a,i)=>{
+    const b=document.createElement('button');b.textContent=tiny()?two(i+1):a.name.split(' ')[0]==='Rano'?'Rapa Nui':a.name;
+    b.title=a.name;b.setAttribute('aria-label',a.name);b.className=i===index?'sel':seen.has(i)?'done':'';
+    b.onclick=()=>flyTo(i);return b
+ }));
+ $('speed').textContent=speed+'×';pin()
+}
+function finishApproach(){
+ trip=null;paused=false;mode='site';seen.add(index);store('seen',[...seen]);
+ map?.jumpTo(siteCamera());renderUI();blip(620);pulse(165);
+ if(!map){openGoogle('satellite');say(index);return}
+ say(index,...(seen.size===1?['arrive']:[]))
+}
+function flyTo(i){
+ const previous=index;
+ index=(i+8)%8;closeGoogle();closePanel();
+ if(!map){finishApproach();return}
+ map.stop();
+ const c=map.getCenter(), z=map.getZoom(),short=mode==='orbit'&&previous===index;
+ trip={from:[c.lng,c.lat],z,padding:map.getPadding(),b:map.getBearing(),pitch:map.getPitch(),t:0,short,duration:short?9.4:14.6};
+ paused=false;mode='fly';renderUI();advanceFlight(0);wake();blip(310);say(short?'brief':'fly');
+}
+function advanceFlight(dt){
+ if(!trip||paused||panel||google||recording||pending||document.hidden)return;
+ let a=trip;a.t+=dt*speed;
+ const t=a.t/a.duration;
+ if(t>=1){finishApproach();return}
+ const up=a.short?0:.33,approach=a.short?.13:.59;
+ const p=up?ease(t/up):0,q=ease((t-approach)/(1-approach)),travel=ease((t-(a.short?0:.17))/(a.short?.42:.49));
+ const end=siteCamera(),far=clamp(earthZoom()-.22,.25,2.6);
+ const lift=a.short?0:p;
+ let zoom=mix(mix(a.z,far,lift),end.zoom,q);
+ const padding=Object.fromEntries(Object.keys(end.padding).map(k=>[k,mix(a.padding[k],end.padding[k],ease(t/.74))]));
+ map.jumpTo({center:sphere(a.from,end.center,travel),zoom,pitch:a.pitch*(1-ease(t/.27))+end.pitch*ease((q-.46)/.54),bearing:a.b*(1-ease(t/.32))+end.bearing*q,padding});
+ $('stage').textContent=t<up?'Ascent':t<approach?'In orbit':'Descent';$('transport').querySelector('progress').value=t;
+}
+function primary(){
+ if(panel){selected()?.click();return}
+ if(mode==='fly'&&!google){if(paused){paused=false;renderUI()}else finishApproach();return}
+ if(mode==='orbit'&&!google)flyTo(index);
+ else if(index===7){closeGoogle();openPanel('finish');say('end')}
+ else flyTo(index+1)
+}
+function back(){
+ if(panel)closePanel();
+ else if(google)closeGoogle();
+ else if(mode==='fly'){paused=!paused;renderUI()}
+ else if(mode==='site'){mode='orbit';map?.easeTo({...homeCamera(),duration:2300});say();renderUI()}
+ else openPanel('menu')
+}
+function center(){
+ if(google){heading=current().angle;panoZoom=tilt=0;mapZoom=Math.round(current().zoom+1);loadView();return}
+ if(mode==='fly')return;
+ map?.easeTo({...mode==='orbit'?homeCamera():siteCamera(),duration:950})
+}
+function zoom(d){
+ if(google){
+   const prev=google==='pano'?panoZoom:mapZoom;
+   if(google==='pano')panoZoom=clamp(panoZoom+d,0,3);else mapZoom=clamp(mapZoom+d,12,19);
+   if(prev!==(google==='pano'?panoZoom:mapZoom))queueView();
+   else toast(d>0?'Maximum zoom':'Widest view',1050);
+   return
+ }
+ if(mode!=='fly')map?.zoomTo(map.getZoom()+d,{duration:340})
+}
+function closeGoogle(){
+ if(!google)return;clearTimeout(angleTimer);google='';$('google').hidden=true;$('view').replaceChildren();window.focus();say()
+}
+function openGoogle(view='pano'){
+ google=view;heading=current().angle;panoZoom=tilt=0;mapZoom=Math.round(current().zoom+1);
+ $('google').hidden=false;$('viewname').textContent=current().name;
+ $('onward').textContent=index===7?'✕ Finish':'✕ Next stop';
+ $('swap').textContent=google==='pano'?'△ Satellite':'△ Street View';
+
+ if(mode==='orbit'||mode==='fly'){mode='site';trip=null;paused=false;map?.jumpTo(siteCamera());renderUI()}
+ seen.add(index);store('seen',[...seen]);loadView();say(view==='pano'?'ground':'help-satellite')
+}
+function queueView(){
+ $('degrees').textContent=google==='pano'?Math.round(norm(heading))+'°':'Zoom '+mapZoom;
+ clearTimeout(angleTimer);angleTimer=setTimeout(loadView,260)
+}
+function loadView(){
+ if(!google)return;clearTimeout(angleTimer);
+ const s=current(), pano=google==='pano', angle=Math.round(norm(heading));
+ $('outside').href='https://www.google.com/maps/@?api=1&map_action='+(google==='pano'?'pano&viewpoint='+current().y+','+current().x+'&heading='+angle+'&pitch='+(-tilt):'map&center='+current().lat+','+current().lon+'&zoom='+mapZoom+'&basemap=satellite');
+ $('degrees').textContent=pano?'R Look · '+angle+'° · L2/R2 Zoom':'Zoom '+mapZoom+' · L2/R2';
+ $('ccw').textContent=pano?'L1 Left':'L1 −';$('cw').textContent=pano?'R1 Right':'R1 +';
+ const frame=document.createElement('iframe');frame.title=(pano?'Street View · ':'Google satellite · ')+s.name;
+ frame.referrerPolicy='strict-origin-when-cross-origin';
+ frame.src='https://www.google.com/maps?'+(pano?'layer=c&cbll='+s.y+','+s.x+'&cbp=12,'+angle+',0,'+panoZoom+','+tilt+'&output=svembed':'ll='+s.lat+','+s.lon+'&t=k&z='+mapZoom+'&output=embed');
+ const layer=$('view'),old=layer.firstElementChild;
+ if(old){
+   while(layer.childElementCount>1)layer.lastElementChild.remove();
+   frame.style.visibility='hidden';
+   const reveal=()=>{if(frame.parentElement!==layer)return;old.remove();frame.style.visibility='visible'};
+   frame.onload=()=>setTimeout(reveal,500);setTimeout(reveal,5200)
+ }
+ layer.append(frame)
+}
+function step(d){
+ if(google){if(google==='pano'){heading+=d*45;queueView()}else zoom(d);return}
+ if(mode==='orbit'){index=(index+d+8)%8;map?.easeTo({...homeCamera(),duration:1350});renderUI();blip();return}
+ flyTo(index+d)
+}
+function vary(d){speed=clamp(speed+d*.5,.5,2);$('speed').textContent=speed+'×';toast('Flight speed  '+speed+'×',1200)}
+// No uploads. Text, location and audio stay together in this browser's flight log.
+let database,entries=[],memory=[],urls=[],focusIndex=0,activeRecording;
+function db(){
+ if(!database)database=new Promise((ok,no)=>{
+  const q=indexedDB.open('visitor-earth-flight',1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('notes',{keyPath:'id'});
+  q.onerror=()=>no(q.error);q.onsuccess=()=>ok(q.result)
+ });
+ return database
+}
+async function transact(op){
+ const d=await db();
+ return new Promise((ok,no)=>{
+   const tx=d.transaction('notes','readwrite'),req=op(tx.objectStore('notes'));
+   tx.oncomplete=()=>ok(req.result);tx.onabort=tx.onerror=()=>no(tx.error)
+ })
+}
+async function refreshNotes(){
+ let saved=[];try{saved=await transact(s=>s.getAll())}catch{}
+ entries=saved.concat(memory).sort((a,b)=>b.id-a.id);$('count').textContent=entries.length
+}
+function stamp(){
+ const c=map?.getCenter(),s=current();
+ return {id:Date.now(),when:new Date().toISOString(),build:'05',stop:index+1,place:s.name,country:s.country,view:google||mode,heading:google==='pano'?norm(heading):google?0:map?.getBearing(),tilt:google==='pano'?-tilt:google?0:map?.getPitch(),zoom:google==='pano'?panoZoom:google?mapZoom:map?.getZoom(),lat:google==='pano'?s.y:google?s.lat:c?.lat??s.lat,lon:google==='pano'?s.x:google?s.lon:c?.lng??s.lon,flightProgress:trip?trip.t/trip.duration:null}
+}
+async function save(entry){
+ let local=true;
+ try{await transact(s=>s.put(entry))}catch{memory.push(entry);local=false}
+ await refreshNotes();toast(local?'Saved in Flight Log · '+entry.place:'Storage unavailable. Export your log before leaving.',4200);
+ if(panel==='log')openPanel('log');pulse();if(!recording&&!document.hidden)say('saved')
+}
+async function memo(){
+ if(pending)return;
+ if(recording){if(recording.state==='recording')recording.stop();return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){quick();toast('Voice recording is unavailable here. Leave a quick reaction instead.',5000);return}
+ pending=true;say();document.querySelectorAll('audio').forEach(a=>a.pause());if(hum)hum.gain.value=0;const entry=stamp();
+ $('record').textContent='Allow microphone access to start your note';$('record').hidden=false;
+ let stream;
+ const release=()=>{stream?.getTracks().forEach(t=>t.stop());pending=false;recording=null;$('record').hidden=true;$('mic').querySelector('span').textContent='Voice note';$('mapmic').textContent='L3 Voice'};
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  if(document.hidden){release();return}
+  const rec=new MediaRecorder(stream),chunks=[];
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onstop=async()=>{
+   release();const clip=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+   if(!clip.size){toast('No audio captured. Press L3 to try again.');return}
+   await save({...entry,kind:'Voice note',clip,seconds:Math.round((Date.now()-activeRecording)/1000)})
+  };
+  rec.onerror=()=>{release();toast('Recording interrupted. Check your microphone.')};
+  activeRecording=Date.now();recording=rec;pending=false;rec.start(1000);pulse();
+  $('mic').querySelector('span').textContent='Save';$('mapmic').textContent='L3 Save';
+ }catch{release();quick();toast('Microphone unavailable. Enable it in browser permissions or leave a reaction.',6000)}
+}
+async function download(){
+ if(!entries.length)return;
+ const files={},records=[];
+ for(const note of entries){
+   const {clip,...info}=note;
+   if(clip){
+    info.audio='voice-'+note.id+(clip.type.includes('mp4')?'.m4a':clip.type.includes('ogg')?'.ogg':'.webm');
+    files[info.audio]=new Uint8Array(await clip.arrayBuffer())
+   }
+   records.push(info)
+ }
+ files['feedback.json']=fflate.strToU8(JSON.stringify(records,null,2));
+ files['notes.txt']=fflate.strToU8(report());
+ const a=document.createElement('a');a.download='VISITOR-Flight-Log.zip';
+ a.href=URL.createObjectURL(new Blob([fflate.zipSync(files,{level:0})],{type:'application/zip'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Flight log prepared. Attach the ZIP in chat to share it.',5200)
+}
+function report(){return entries.map(n=>n.place+' · '+n.view+' · '+n.kind+' — '+(n.text||n.seconds+'s recording')+' ('+n.when+')').join('\n')}
+const options=()=>[...$('panel').querySelectorAll('section button,section a')].filter(el=>el.offsetWidth&&el.id!=='close'&&!el.disabled);
+const selected=()=>options()[focusIndex];
+function highlight(delta=0){
+ const buttons=options();if(!buttons.length)return;
+ focusIndex=(focusIndex+delta+buttons.length)%buttons.length;
+ buttons.forEach((el,i)=>el.classList.toggle('chosen',i===focusIndex));selected().scrollIntoView({block:'nearest'})
+}
+function moveSelection(id){
+ const el=selected(),delta=id===12||id===14?-1:1;
+ if((id===12||id===13)&&el?.parentElement.classList.contains('grid')){
+  const list=options(),target=list[list.indexOf(el)+delta*2];
+  if(target&&target.parentElement===el.parentElement){highlight(delta*2);return}
+  if(delta===1&&el.nextElementSibling&&el.nextElementSibling.offsetTop===el.offsetTop&&list[focusIndex+2]){highlight(2);return}
+ }
+ highlight(delta)
+}
+function closePanel(){
+ if(!panel)return;if(panel==='note')say();document.querySelectorAll('audio').forEach(a=>a.pause());panel='';$('panel').hidden=true;$('contents').replaceChildren();urls.forEach(url=>URL.revokeObjectURL(url));urls=[];window.focus()
+}
+function make(tag,text,parent=$('contents'),cls=''){
+ const el=document.createElement(tag);el.textContent=text;el.className=cls;parent.append(el);return el
+}
+function btn(label,fn,parent,cls){const el=make('button',label,parent,cls);el.onclick=fn;return el}
+function quick(){openPanel('note')}
+function openPanel(kind){
+ closePanel();panel=kind;$('toast').hidden=true;focusIndex=0;
+ $('panel').hidden=false;$('panel').querySelector('section').scrollTop=0;
+ $('panelcode').textContent='VISITOR   /   '+current().name;
+ $('dialogtitle').textContent=({note:'What stood out?',menu:'Flight controls',log:'Flight log',finish:'Orbit complete',route:'Choose a destination'})[kind];
+ document.querySelector('.release').hidden=kind!=='menu';
+ const area=$('contents');
+ if(kind==='note'){
+  const entry=stamp();say('note');make('p',current().question);
+  const g=make('div','',area,'grid');
+  const field=document.createElement('textarea');field.placeholder='Optional detail…';field.maxLength=2000;field.setAttribute('aria-label','Feedback details');
+  for(const label of ['Keep this','More detail','Too fast','Too slow','Lost my bearings','Felt uncomfortable']){
+   btn(label,()=>{const text=field.value.trim();closePanel();save({...entry,kind:label,text:text||label})},g)
+  }
+  area.append(field);const row=make('div','',area,'row');
+  btn('Save text',()=>{if(!field.value.trim()){field.focus();return}closePanel();save({...entry,kind:'Note',text:field.value.trim()})},row,'primary');
+  btn('L3 · Voice note',()=>{closePanel();memo()},row);
+  make('p','Choose a reaction to save it with your note. Your log is private to this browser.')
+ }else if(kind==='log'||kind==='finish'){
+  make('p',seen.size+' of 8 sites visited · '+entries.length+' notes stored here. Export your log and attach the ZIP in chat to share it.');
+  const g=make('div','',area,'grid');
+  if(entries.length){
+   btn('Export ZIP',download,g,'primary');
+   btn('Copy summary',async()=>{try{await navigator.clipboard.writeText(report());toast('Summary copied')}catch{toast('Clipboard unavailable. Use Export ZIP.')}},g)
+  }
+  if(kind==='finish')btn('Fly again',()=>flyTo(0),g);
+  btn('Leave feedback',quick,g);btn('Route',()=>openPanel('route'),g);
+  for(const n of entries){
+    const item=make('article','',area);make('small',n.place+' / '+n.view,item);make('p',n.kind+' · '+new Date(n.id).toLocaleString(),item);
+    if(n.text&&n.text!==n.kind)make('p',n.text,item);
+    if(n.clip){
+      const audio=make('audio','',item);audio.controls=true;audio.src=URL.createObjectURL(n.clip);urls.push(audio.src);
+      btn('Play / pause',()=>audio.paused?audio.play():audio.pause(),item)
+    }
+    const remove=btn('Delete',async()=>{if(remove.textContent!=='Confirm deletion'){remove.textContent='Confirm deletion';return}
+     memory=memory.filter(e=>e.id!==n.id);try{await transact(s=>s.delete(n.id))}catch{}await refreshNotes();openPanel('log')},item);
+  }
+ }else if(kind==='route'){
+  const g=make('div','',area,'grid');stops.forEach((s,i)=>btn(two(i+1)+'  '+s.name,()=>flyTo(i),g,i===index?'picked':''))
+ }else{
+  const g=make('div','',area,'grid');
+  btn('Resume',closePanel,g,'primary');btn('Route',()=>openPanel('route'),g);btn('Flight log',()=>openPanel('log'),g);
+  btn('Hear controls',()=>{closePanel();guide()},g);
+  btn('Replay narration',()=>{closePanel();replay()},g);
+  btn(sound?'Mute guide':'Enable guide',()=>{audioToggle();closePanel()},g);
+  btn('Fullscreen',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();closePanel()}catch{toast('Fullscreen needs a tap in this browser.')}},g);
+  btn('Record voice note',()=>{closePanel();memo()},g);
+  const dl=make('dl','');
+  for(const [key,action] of [
+    ['✕  /  Enter','Descend, skip, fly on or confirm'],['○  /  Esc','Back or hold flight'],['△  /  T','Street View or satellite map'],['□  /  F','Quick reaction and text'],['L3  /  V','Start or save voice note'],['R3  /  C','Recenter'],['L  /  WASD','Move around the site'],['R  /  Arrows','Orbit, tilt or turn panorama'],['L2 / R2  ·  − / +','Zoom out / in'],['L1 / R1  ·  Q / E','Change site or turn panorama'],['D-pad ← →','Change speed or move selection'],['D-pad ▲ ▼','Zoom or move selection'],['Create  /  J','Flight log and export'],['Options  /  H','This guide'],['Touchpad  /  N','Hear controls for this view'],['Right stick in menu','Scroll the guide or log']
+  ]){make('dt',key,dl);make('dd',action,dl)}
+  make('p','Pair a DualSense over USB or Bluetooth. Press ✕ in the focused tab. For voice notes, allow microphone access once. Audio stays in this browser. Some devices reserve Create and the touchpad.');
+  const home=make('a','Back to First Lift');home.href='../../';home.target='_top'
+ }
+ highlight()
+}
+function replay(){
+ if(!sound){sound=true;store('sound',true);$('sound').textContent='Sound on'}
+ wake();say(google?'ground':mode==='orbit'?'brief':mode==='fly'?'fly':index)
+}
+function guide(){
+ sound=true;store('sound',true);$('sound').textContent='Sound on';wake();say('help-'+(google||mode))
+}
+function command(id){
+ if(id===10){memo();return}
+ if(pending||recording){if(id===0||id===1)memo();return}
+ wake();
+ if(id===9){panel==='menu'?closePanel():openPanel('menu');return}
+ if(id===1){back();return}
+ if(id===0){primary();return}
+ if(panel){if(id>=12&&id<=15)moveSelection(id);return}
+ switch(id){
+  case 2:quick();break;
+  case 3:openGoogle(google==='pano'?'satellite':'pano');break;
+  case 4:step(-1);break;
+  case 5:step(1);break;
+  case 8:openPanel('log');break;
+  case 11:center();break;
+  case 12:zoom(1);break;
+  case 13:zoom(-1);break;
+  case 14:case 15:if(google)step(id===14?-1:1);else vary(id===14?-1:1);break;
+  case 17:guide();break;
+ }
+}
+const keys=new Set(),keymap={Enter:0,Space:0,Escape:1,KeyF:2,KeyT:3,KeyQ:4,KeyE:5,KeyJ:8,KeyH:9,KeyV:10,KeyC:11,KeyN:17};
+window.addEventListener('keydown',e=>{
+ if(e.target.tagName==='TEXTAREA'&&e.code!=='Escape')return;
+ if(e.ctrlKey||e.metaKey||e.altKey||e.code==='Tab')return;
+ if(e.code==='Enter'&&e.target.matches('button:focus-visible,a:focus-visible')&&panel)return;
+ e.preventDefault();if(e.repeat)return;
+ if((panel||google)&&e.code.startsWith('Arrow')){command(({ArrowLeft:14,ArrowRight:15,ArrowUp:12,ArrowDown:13})[e.code]);return}
+ if(keymap[e.code]!==undefined)command(keymap[e.code]);
+ else if(e.code==='Equal'||e.code==='Minus')zoom(e.code==='Equal'?1:-1);
+ else if(e.code==='BracketLeft'||e.code==='BracketRight')vary(e.code==='BracketLeft'?-1:1);
+ else keys.add(e.code)
+});
+window.onkeyup=e=>keys.delete(e.code);window.onblur=()=>keys.clear();
+window.addEventListener('pointerdown',wake,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){say();keys.clear();if(recording)memo();if(hum){hum.gain.value=0;level=0}}});
+window.addEventListener('pagehide',()=>{if(recording)memo()});
+Object.entries({go:0,ground:3,feedback:2,mic:10,log:8,menu:9,mapmenu:9,close:1,plus:12,minus:13,recenter:11,return:1,swap:3,mapmic:10,mapfeedback:2,ccw:4,cw:5,onward:0,record:10}).forEach(([k,v])=>$(k).onclick=()=>command(v));
+$('enable').onclick=replay;$('sound').onclick=()=>blocked?replay():audioToggle;
+$('panel').onclick=e=>{if(e.target===$('panel'))closePanel()};
+const dead=v=>Math.abs(v||0)<.18?0:Math.sign(v)*((Math.abs(v)-.18)/.82)**1.45;
+let previous=[],hadPad=false,last=0,lastStep=0,padTime=0;
+function input(t,dt){
+ let pad;try{const pads=Array.from(navigator.getGamepads?.()||[]).filter(p=>p&&p.connected!==false);pad=pads.find(p=>p.buttons.some(b=>b.pressed))||pads[0]}catch{}
+ linkedPad=pad;
+ if(!!pad!==hadPad){hadPad=!!pad;$('pad').textContent=pad?'Controller linked':'Press ✕ to connect';$('pad').classList.toggle('ready',hadPad);if(!pad){previous=[];toast('Controller disconnected · tap or use the keyboard');if(mode==='fly'){paused=true;renderUI()}}}
+ const pressed=pad?pad.buttons.map(b=>b.pressed||b.value>.55):[];
+ for(let i=0;i<pressed.length;i++)if(pressed[i]&&!previous[i])command(i);
+ previous=pressed;
+ const axis=n=>dead(pad?.axes[n]),k=name=>Number(keys.has(name));
+ const x=axis(0)+k('KeyD')-k('KeyA'),y=axis(1)+k('KeyS')-k('KeyW'),u=axis(2)+k('ArrowRight')-k('ArrowLeft'),v=axis(3)+k('ArrowDown')-k('ArrowUp');
+ if(panel){
+   if(v)$('panel').querySelector('section').scrollTop+=v*dt*510;
+   const vertical=Math.abs(y)>Math.abs(x),direction=vertical?y:x;
+   if(Math.abs(direction)>.47&&t-padTime>280){moveSelection((vertical?12:14)+(direction>0?1:0));padTime=t}
+   return
+ }
+ if(recording||pending)return;
+ const amount=(pad?.buttons[7]?.value||0)-(pad?.buttons[6]?.value||0);
+ if(google){
+   if(t-lastStep>840){
+    if(Math.abs(amount)>.25){zoom(Math.sign(amount));lastStep=t}
+    else if(Math.abs(v)>.27&&Math.abs(v)>Math.abs(u)&&google==='pano'){
+      tilt=clamp(tilt+Math.sign(v)*20,-80,80);queueView();lastStep=t
+    }else if(Math.abs(u)>.24){step(Math.sign(u));lastStep=t}
+   }
+   return
+ }
+ if(!map||mode==='fly')return;
+ if(x||y||u||v||amount){
+   const pos=map.unproject(map.project(map.getCenter()).add(new maplibregl.Point(x*dt*360,y*dt*360)));
+   map.jumpTo({center:pos,bearing:map.getBearing()+u*dt*61,pitch:clamp(map.getPitch()-v*dt*41,0,65),zoom:clamp(map.getZoom()+amount*dt*2.6,-1,18)});
+ }
+ turn+=(u*13+x*8-turn)*Math.min(1,dt*7);
+ $('ship').style.transform='rotate('+turn+'deg)'
+}
+function tick(t){
+ requestAnimationFrame(tick);let dt=Math.min(.23,(t-last)/1000);last=t;
+ if(recording){
+  let secs=Math.floor((Date.now()-activeRecording)/1000);
+  $('record').textContent='●  Recording  '+Math.floor(secs/60)+':'+two(secs%60)+'   ·   L3 to save';
+  if(secs>=120)memo()
+ }
+ if(hum){let next=!sound||panel||document.hidden||recording||pending||google?0:trip&&!paused?.022:.004;
+ if(level!==next){hum.gain.setTargetAtTime(next,synth.currentTime,.25);level=next}}
+ if(document.hidden)return;
+ input(t,dt);advanceFlight(dt)
+}
+refreshNotes();initMap();renderUI();requestAnimationFrame(tick);
+</script>
+<script>(() => {
+  const button = document.getElementById('update');
+  const label = document.getElementById('version');
+  if (!button || !label) return;
+  const localBuild = Number('05');
+  let available = false, timeout;
+  button.onclick = () => {
+    if (parent === window || available) {
+      window.open(new URL('../../?fresh=' + Date.now(), location), '_blank', 'noopener');
+      return;
+    }
+    label.textContent = 'Checking…';
+    parent.postMessage({visitor:'check'}, '*');
+    clearTimeout(timeout);
+    timeout = setTimeout(() => {label.textContent = 'Check unavailable. Try again.'}, 6500);
+  };
+  addEventListener('message', event => {
+    if (event.source !== parent || event.data?.visitor !== 'result') return;
+    clearTimeout(timeout);
+    const n = event.data.version;
+    if (!Number.isSafeInteger(n)) label.textContent = 'Offline · Build ' + localBuild;
+    else if (n > localBuild) {
+      available = true;
+      label.textContent = 'Build ' + localBuild + ' is running';
+      button.textContent = 'Open build ' + String(n).padStart(2,'0');
+    } else label.textContent = 'Build ' + String(localBuild).padStart(2,'0') + ' is current';
+  });
+})();
+</script>
+</body></html>
