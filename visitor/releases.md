@@ -1,5 +1,10 @@
 # VISITOR × UFO Locker
 
+## Build 04
+
+- The model room and maize road trial can start while the game frame is loading. The trial now opens in flight.
+- Touch hints and the lightweight Maize Mountain shortcut are available on mobile.
+
 ## Build 03
 
 - Play First Lift and Maize Mountain with keyboard, touch or a controller.

@@ -17,7 +17,7 @@ h1{font-size:clamp(1.4rem,5vw,2.4rem);letter-spacing:.28em;margin:0 0 0 .28em}
 p{margin:0;color:#acf2ed}svg{width:70px}a,button{font:600 .9rem system-ui;color:#c4fff5;background:#10263b;border:1px solid #526c81;border-radius:8px;padding:10px 14px;cursor:pointer;text-decoration:none}
 #notice{position:fixed;z-index:3;width:max-content;max-width:96vw;bottom:5%;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#031425;color:#f4fcff;padding:12px;border:1px solid #59aea7;border-radius:12px;box-shadow:0 4px 24px #0009}
 #notice a{color:#122029;background:#ffce77;border-color:#ffce77}
-[hidden]{display:none!important}
+[hidden]{display:none!important}#player[hidden]{display:block!important;visibility:hidden;pointer-events:none}
 </style>
 </head>
 <body>
@@ -32,7 +32,7 @@ p{margin:0;color:#acf2ed}svg{width:70px}a,button{font:600 .9rem system-ui;color:
 <div role="status" id="notice" hidden><span id="message"></span><a id="latest" target="_blank" rel="noopener">Play update</a><button id="later">Later</button></div>
 <script>
 (() => {
-  const shipped = {"project":"visitor-ufo-locker","build":3,"release":"3-32d3005b1e4e0be7","sha256":"32d3005b1e4e0be7d9d0f4ef654fcf569c406bc3348d637d6b66d09ac9486870","models":181,"game_sha256":"bd4e3bcfce15df285c582ce7bb88cce759c08eb92ec868a2ee3b3d88b3d561e4"};
+  const shipped = {"project":"visitor-ufo-locker","build":4,"release":"4-1ebf58fa4c0b92f2","sha256":"1ebf58fa4c0b92f27c4841b1b0b5adfac4180f1862c0d614bd1ae66255326b2e","models":181,"game_sha256":"2ed3a89b430e32a80f78fea3cb94cfbb50e4610c15e38480d1f0b986cb1ece82"};
   const pages = 'https://maxwellanth.github.io/visitor/';
   const home = new URL('./', location.href);
   const byId = id => document.getElementById(id);

@@ -1,8 +1,8 @@
 {
   "project": "visitor-ufo-locker",
-  "build": 3,
-  "release": "3-32d3005b1e4e0be7",
-  "sha256": "32d3005b1e4e0be7d9d0f4ef654fcf569c406bc3348d637d6b66d09ac9486870",
+  "build": 4,
+  "release": "4-1ebf58fa4c0b92f2",
+  "sha256": "1ebf58fa4c0b92f27c4841b1b0b5adfac4180f1862c0d614bd1ae66255326b2e",
   "models": 181,
-  "game_sha256": "bd4e3bcfce15df285c582ce7bb88cce759c08eb92ec868a2ee3b3d88b3d561e4"
+  "game_sha256": "2ed3a89b430e32a80f78fea3cb94cfbb50e4610c15e38480d1f0b986cb1ece82"
 }
