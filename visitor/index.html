@@ -28,16 +28,16 @@ p{margin:0;color:#acf2ed}svg{width:70px}a,button{font:600 .9rem system-ui;color:
 <noscript>Enable JavaScript to play.</noscript>
 <div id="recover" hidden><a href="./">Try again</a> <a href="?play=lite">Lightweight game</a></div>
 </main>
-<iframe hidden title="VISITOR × UFO Locker" id="player" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+<iframe hidden title="VISITOR × UFO Locker" id="player" allow="autoplay; fullscreen; gamepad; microphone; clipboard-write" allowfullscreen></iframe>
 <div role="status" id="notice" hidden><span id="message"></span><a id="latest" target="_blank" rel="noopener">Play update</a><button id="later">Later</button></div>
 <script>
 (() => {
-  const shipped = {"project":"visitor-ufo-locker","build":4,"release":"4-1ebf58fa4c0b92f2","sha256":"1ebf58fa4c0b92f27c4841b1b0b5adfac4180f1862c0d614bd1ae66255326b2e","models":181,"game_sha256":"2ed3a89b430e32a80f78fea3cb94cfbb50e4610c15e38480d1f0b986cb1ece82"};
+  const shipped = {"project":"visitor-ufo-locker","build":5,"release":"5-e765c5e570f1eb95","sha256":"e765c5e570f1eb951fe10bee0b905712c7037e46109845408cd8beb3d61fb5d4","models":181,"game_sha256":"c8998ae75e792e43b7f9363b15644b21111a46f35c9eeb935d5fefe4d6e47b5f"};
   const pages = 'https://maxwellanth.github.io/visitor/';
   const home = new URL('./', location.href);
   const byId = id => document.getElementById(id);
   const frame = byId('player');
-  const routes = {first:'game',maize:'game',models:'game',scale:'game',lite:'lite',trial:'trial',room:'room',locker:'locker',orchard:'orchard'};
+  const routes = {first:'game',flight:'flight',maize:'game',models:'game',scale:'game',lite:'lite',trial:'trial',room:'room',locker:'locker',orchard:'orchard'};
   const query = new URLSearchParams(location.search);
   const route = Object.hasOwn(routes, query.get('play')) ? query.get('play') : 'first';
   let active, base, lastCheck = 0, pending, dismissed = 0;
@@ -74,7 +74,7 @@ p{margin:0;color:#acf2ed}svg{width:70px}a,button{font:600 .9rem system-ui;color:
     frame.src = new URL(path,base).href;
     document.body.dataset.build = active.build;
     document.body.dataset.mode = name;
-    document.title = 'VISITOR × UFO Locker · Build ' + version(active.build);
+    document.title = route==='flight' ? 'VISITOR · Earth Flight' : 'VISITOR × UFO Locker · Build ' + version(active.build);
   }
   async function recheck(manual=false) {
     if (!active || (!manual && (document.hidden || Date.now()-lastCheck < 60000))) return;
